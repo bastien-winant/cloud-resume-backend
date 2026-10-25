@@ -1,6 +1,6 @@
 import logging
 import json
-from config import get_config
+from firehose_config import get_config
 from firehose_client import FirehoseClient
 
 # Configure logging

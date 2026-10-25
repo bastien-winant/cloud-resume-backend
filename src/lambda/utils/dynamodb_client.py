@@ -1,32 +1,26 @@
 from decimal import Decimal
 import logging
+import boto3
 from botocore.exceptions import ClientError
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
-
-class VisitEventMetrics:
-	"""Encapsulates an Amazon DynamoDB table of visit event data.
-
-	Example data structure for a visit event record in this table:
-		{
-			"name": "count"",
-			"value": Decimal('123')
-		}
-	"""
-
-	def __init__(self, dyn_resource):
+class DynamoDBClient:
+	def __init__(self, config):
 		"""
 		:param dyn_resource: A Boto3 DynamoDB resource.
 		"""
-		self.dyn_resource = dyn_resource
+		self.config = config
+		self.table_name = config.table_name
+		self.region = config.region
+		self.dynamodb = boto3.resource("dynamodb", region_name=self.region)
 		# The table variable is set during the scenario in the call to
 		# 'exists' if the table exists.
 		self.table = None
 
-	def exists(self, table_name):
+	def exists(self):
 		"""
 		Determines whether a table exists. As a side effect, stores the table in
 		a member variable.
@@ -35,7 +29,7 @@ class VisitEventMetrics:
 		:return: True when the table exists; otherwise, False.
 		"""
 		try:
-			table = self.dyn_resource.Table(table_name)
+			table = self.dynamodb.Table(self.table_name)
 			table.load()
 			exists = True
 		except ClientError as err:
@@ -44,7 +38,7 @@ class VisitEventMetrics:
 			else:
 				logger.error(
 					"Couldn't check for existence of %s. Here's why: %s: %s",
-					table_name,
+					self.table_name,
 					err.response["Error"]["Code"],
 					err.response["Error"]["Message"],
 				)
@@ -71,7 +65,7 @@ class VisitEventMetrics:
 			logger.error(
 				"Couldn't add metric %s to table %s. Here's why: %s: %s",
 				name,
-				self.table.name,
+				self.table_name,
 				err.response["Error"]["Code"],
 				err.response["Error"]["Message"],
 			)
@@ -90,7 +84,7 @@ class VisitEventMetrics:
 			logger.error(
 				"Couldn't get metric %s from table %s. Here's why: %s: %s",
 				name,
-				self.table.name,
+				self.table_name,
 				err.response["Error"]["Code"],
 				err.response["Error"]["Message"],
 			)
@@ -98,7 +92,7 @@ class VisitEventMetrics:
 		else:
 			return response["Item"]
 		
-	def update_metric(self, name, value):
+	def increment_metric(self, name, value = 1):
 		"""
 		Updates rating and plot data for a metric in the table.
 
@@ -109,16 +103,19 @@ class VisitEventMetrics:
 		try:
 			response = self.table.update_item(
 				Key={"name": name},
-				UpdateExpression="SET #V = :v",
 				ExpressionAttributeNames={"#V": "value"},
-				ExpressionAttributeValues={":v": Decimal(str(value))},
+				ExpressionAttributeValues={
+					":n": Decimal("0"),
+					":v": Decimal(str(value))
+				},
+				UpdateExpression="SET #V = if_not_exists(#V, :n) + :v",
 				ReturnValues="UPDATED_NEW",
 			)
 		except ClientError as err:
 			logger.error(
 				"Couldn't update metric %s in table %s. Here's why: %s: %s",
 				name,
-				self.table.name,
+				self.table_name,
 				err.response["Error"]["Code"],
 				err.response["Error"]["Message"],
 			)
