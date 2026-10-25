@@ -1,6 +1,5 @@
 import json
 import logging
-import boto3
 from dynamodb_config import get_config
 from dynamodb_client import DynamoDBClient
 
@@ -10,7 +9,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
 
-def lambda_handler(event, context):
+def lambda_handler(event, _):
 	logger.info(event)
 
 	headers = { "Content-Type": "application/json" }

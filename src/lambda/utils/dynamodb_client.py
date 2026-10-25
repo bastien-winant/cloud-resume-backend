@@ -47,30 +47,6 @@ class DynamoDBClient:
 			self.table = table
 		return exists
 
-	def add_metric(self, name, value):
-		"""
-		Adds a metric to the table.
-
-		:param name: The name of the metric.
-		:param value: The initial value of the metric.
-		"""
-		try:
-			self.table.put_item(
-				Item={
-					"name": name,
-					"value": value,
-				}
-			)
-		except ClientError as err:
-			logger.error(
-				"Couldn't add metric %s to table %s. Here's why: %s: %s",
-				name,
-				self.table_name,
-				err.response["Error"]["Code"],
-				err.response["Error"]["Message"],
-			)
-			raise
-
 	def get_metric(self, name):
 		"""
 		Gets metric data from the table for a specific metric.

@@ -1,8 +1,7 @@
 import json
 import logging
-import boto3
-from config import get_config
-from visitor_metrics import VisitEventMetrics
+from dynamodb_client import DynamoDBClient
+from dynamodb_config import get_config
 
 
 # Configure logging
@@ -10,23 +9,18 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
 
-def lambda_handler(event, context):
+def lambda_handler(event, _):
 	logger.info(event)
 
 	headers = { "Content-Type": "application/json" }
 
 	config = get_config()
-
-	table_name = config.table_name
-	region = config.region
+	client = DynamoDBClient(config)
 
 	try:
-		dynamodb = boto3.resource("dynamodb", region_name=region)
-		client = VisitEventMetrics(dynamodb)
-
-		table_exists = client.exists(table_name)
+		table_exists = client.exists()
 		if not table_exists:
-			raise Exception(f"Table {table_name} does not exist.")
+			raise Exception(f"Table {config.table_name} does not exist.")
 
 		# retrieve current count from the database
 		metric = client.get_metric("count")
