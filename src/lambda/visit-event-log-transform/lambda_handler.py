@@ -3,14 +3,11 @@ import json
 from ip_geolocation import get_ip_geolocation
 import logging
 
-
-# Configure logging
-logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-logger = logging.getLogger(__name__)
+logger = logging.getLogger()
 
 
 def lambda_handler(event, _):
-  logger.info('Request: %s', event)
+  logger.info("Received event: %s", json.dumps(event, indent=2))
   
   output = []
 

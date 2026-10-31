@@ -4,9 +4,8 @@ from datetime import datetime, timedelta, UTC
 import boto3
 import backoff
 
-# Configure logging
-logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-logger = logging.getLogger(__name__)
+
+logger = logging.getLogger()
 
 
 class FirehoseClient:

@@ -3,13 +3,10 @@ import json
 from firehose_config import get_config
 from firehose_client import FirehoseClient
 
-# Configure logging
-logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-logger = logging.getLogger(__name__)
-
+logger = logging.getLogger()
 
 def lambda_handler(event, _):
-	logger.info(event)
+	logger.info("Received event: %s", json.dumps(event, indent=2))
 
 	headers = { "Content-Type": "application/json" }
 
@@ -18,6 +15,7 @@ def lambda_handler(event, _):
 
 	try:
 		client.put_record(event)
+		client.monitor_metrics()
 	except Exception as err:
 		logger.info(f"Put record failed after retries and backoff: {err}")
 		return {
