@@ -1,6 +1,5 @@
 import json
 import logging
-from datetime import datetime, timedelta, UTC
 import boto3
 import backoff
 
@@ -17,7 +16,6 @@ class FirehoseClient:
 		delivery_stream_name (str): Name of the Firehose delivery stream.
 		region (str): AWS region for Firehose and CloudWatch clients.
 		firehose (boto3.client): Boto3 Firehose client.
-		cloudwatch (boto3.client): Boto3 CloudWatch client.
 	"""
 
 	def __init__(self, config):
@@ -31,7 +29,6 @@ class FirehoseClient:
 		self.delivery_stream_name = config.delivery_stream_name
 		self.region = config.region
 		self.firehose = boto3.client("firehose", region_name=self.region)
-		self.cloudwatch = boto3.client("cloudwatch", region_name=self.region)
 
 	@backoff.on_exception(
 		backoff.expo, Exception, max_tries=5, jitter=backoff.full_jitter
@@ -53,77 +50,8 @@ class FirehoseClient:
 			)
 			self._log_response(response, entry)
 		except Exception:
-			logger.info(f"Fail record: {record}.")
+			logger.exception(f"Fail record: {record}.")
 			raise
-
-	def get_metric_statistics(
-		self,
-		metric_name: str,
-		start_time: datetime,
-		end_time: datetime,
-		period: int,
-		statistics: list = ["Sum"],
-	) -> list:
-		"""
-		Retrieve metric statistics from CloudWatch.
-
-		Args:
-			metric_name (str): The name of the metric.
-			start_time (datetime): The start time for the metric statistics.
-			end_time (datetime): The end time for the metric statistics.
-			period (int): The granularity, in seconds, of the returned data points.
-			statistics (list): A list of statistics to retrieve. Default is ['Sum'].
-
-		Returns:
-			list: List of datapoints containing the metric statistics.
-		"""
-		response = self.cloudwatch.get_metric_statistics(
-			Namespace="AWS/Firehose",
-			MetricName=metric_name,
-			Dimensions=[
-				{"Name": "DeliveryStreamName", "Value": self.delivery_stream_name},
-			],
-			StartTime=start_time,
-			EndTime=end_time,
-			Period=period,
-			Statistics=statistics,
-		)
-		return response["Datapoints"]
-
-	def monitor_metrics(self):
-		"""
-		Monitor Firehose metrics for the last 5 minutes.
-
-		This method retrieves and logs the 'IncomingBytes', 'IncomingRecords', and 'FailedPutCount' metrics
-		from CloudWatch for the last 5 minutes.
-		"""
-		end_time = datetime.now(UTC)
-		start_time = end_time - timedelta(minutes=5)
-		period = int((end_time - start_time).total_seconds())
-
-		metrics = {
-			"IncomingBytes": self.get_metric_statistics(
-				"IncomingBytes", start_time, end_time, period
-			),
-			"IncomingRecords": self.get_metric_statistics(
-				"IncomingRecords", start_time, end_time, period
-			),
-			"FailedPutCount": self.get_metric_statistics(
-				"FailedPutCount", start_time, end_time, period
-			),
-		}
-
-		for metric, datapoints in metrics.items():
-			if datapoints:
-				total_sum = sum(datapoint["Sum"] for datapoint in datapoints)
-				if metric == "IncomingBytes":
-					logger.info(
-						f"{metric}: {round(total_sum)} ({total_sum / (1024 * 1024):.2f} MB)"
-					)
-				else:
-					logger.info(f"{metric}: {round(total_sum)}")
-			else:
-				logger.info(f"No data found for {metric} over the last 5 minutes")
 
 	def _create_record_entry(self, record: dict) -> dict:
 		"""
@@ -165,4 +93,4 @@ class FirehoseClient:
 		if response["ResponseMetadata"]["HTTPStatusCode"] == 200:
 			logger.info(f"Sent record: {entry}")
 		else:
-			logger.info(f"Fail record: {entry}")
+			logger.error(f"Fail record: {entry}")
