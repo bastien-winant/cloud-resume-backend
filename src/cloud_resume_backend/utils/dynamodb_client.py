@@ -10,15 +10,13 @@ class DynamoDBClient:
   AWS DynamoDB client to upload metrics.
 
   Attributes:
-    config (object): Configuration object with table name and region.
     table_name (str): Name of the DynamoDB table.
     region (str): AWS region for the DynamoDB client.
     dynamodb (boto3.client): Boto3 DynamoDB resource.
   """
-  def __init__(self, config):
-    self.config = config
-    self.table_name = config.table_name
-    self.region = config.region
+  def __init__(self, table_name: str, region: str):
+    self.table_name = table_name
+    self.region = region
     self.dynamodb = boto3.client("dynamodb", region_name=self.region)
 
   @backoff.on_exception(backoff.expo, Exception, max_tries=5, jitter=backoff.full_jitter)

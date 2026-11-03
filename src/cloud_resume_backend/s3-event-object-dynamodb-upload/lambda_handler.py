@@ -2,7 +2,6 @@ import logging
 import urllib.parse
 import boto3
 import json
-from dynamodb_config import get_config
 from dynamodb_client import DynamoDBClient
 
 
@@ -19,10 +18,11 @@ def get_logs_data(bucket, key):
 
 
 def lambda_handler(event, _):
-  config = get_config()
-  client = DynamoDBClient(config)
+  table_name = "CloudResumeAPIEvents"
+  region = "eu-central-1"
+  client = DynamoDBClient(table_name=table_name, region=region)
 
-  # Get the object from the event and show its content type
+  # Get the object from the event
   bucket = event['Records'][0]['s3']['bucket']['name']
   key = urllib.parse.unquote_plus(event['Records'][0]['s3']['object']['key'], encoding='utf-8')
 
