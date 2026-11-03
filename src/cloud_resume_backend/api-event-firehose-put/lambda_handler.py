@@ -15,7 +15,7 @@ def lambda_handler(event, _):
     client.put_record(event)
 
     response_code = 200
-    response_body = { "event": event }
+    response_body = event.copy()
   except Exception as e:
     logger.exception(f"Put record failed after retries and backoff: {e}")
 
