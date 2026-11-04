@@ -56,7 +56,5 @@ class TestAPIVisitorEventCountEndpoint:
 
     assert put_count == (get_count + 1)
 
-
-
   def test_should_refuse_post_request(self, post_api_event) -> None:
     assert not post_api_event.ok

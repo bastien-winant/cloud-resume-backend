@@ -46,6 +46,10 @@ def lambda_handler(event, _):
   config = get_config()
   client = DynamoDBClient(config)
 
+  headers = {
+    'Content-Type': 'application/json',
+  }
+
   # Get the object from the event
   bucket = event['Records'][0]['s3']['bucket']['name']
   key = urllib.parse.unquote_plus(event['Records'][0]['s3']['object']['key'], encoding='utf-8')
@@ -54,5 +58,22 @@ def lambda_handler(event, _):
     request_logs = get_logs_data(bucket=bucket, key=key)
     put_requests = format_put_requests(request_logs)
     client.write_record_batch(put_requests)
+
+    response_code = 200
+    response_body = {"items_uploaded": str(len(put_requests))}
   except Exception as e:
-    print('Error getting object {} from bucket {}. Make sure they exist and your bucket is in the same region as this function.'.format(key, bucket))
+    logger.exception(f'Error getting object {key} from bucket {bucket}. Make sure they exist and your bucket is in the same region as this function.')
+    
+    response_code = 500
+    response_body = {"message": str(e)}
+
+  response = {
+    "statusCode": response_code,
+    "headers": headers,
+    "body": json.dumps(response_body)
+  }
+
+  logger.info("Response: %s", response)
+  return response
+
+  

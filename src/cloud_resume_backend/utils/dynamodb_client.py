@@ -30,7 +30,7 @@ class DynamoDBClient:
     except ClientError as err:
       logger.exception(
         "Couldn't load data into table %s. Here's why: %s: %s",
-        self.table.name,
+        self.table_name,
         err.response["Error"]["Code"],
         err.response["Error"]["Message"],
       )
