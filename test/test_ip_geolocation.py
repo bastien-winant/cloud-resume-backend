@@ -27,14 +27,20 @@ class TestIPGeolocation:
   def test_ipv4_returns_dict(self):
     assert type(self.ipv4_response) == dict
 
-  def test_ipv4_response_keys(self):
+  def test_ipv4_has_response_keys(self):
     assert set(self.ipv4_response.keys()) == self.expected_response_keys
+
+  def test_ipv4_has_no_nan(self):
+    assert all(map(lambda x: x is not None, self.ipv4_response))
 
   def test_ipv6_returns_dict(self):
     assert type(self.ipv6_response) == dict
 
-  def test_ipv6_response_keys(self):
+  def test_ipv6_has_response_keys(self):
     assert set(self.ipv6_response.keys()) == self.expected_response_keys
+
+  def test_ipv6_has_no_nan(self):
+    assert all(map(lambda x: x is not None, self.ipv6_response))
 
   def test_none_returns_dict(self):
     assert type(self.no_address_response) == dict

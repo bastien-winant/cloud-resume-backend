@@ -1,15 +1,15 @@
 import logging
 import json
 from firehose_client import FirehoseClient
+from firehose_config import get_config
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 
 def lambda_handler(event, _):
-  stream_name = "cloud-resume-api-event-stream"
-  region = "eu-central-1"
-  client = FirehoseClient(stream_name=stream_name, region=region)
+  config = get_config()
+  client = FirehoseClient(config)
 
   try:
     client.put_record(event)

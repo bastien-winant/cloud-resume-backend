@@ -10,11 +10,12 @@ class FirehoseClient:
   AWS Firehose client to send records metrics.
 
 	Attributes:
+    config (object): Configuration object with delivery stream name and region.
 		delivery_stream_name (str): Name of the Firehose delivery stream.
 		region (str): AWS region for the Firehose client.
 		firehose (boto3.client): Boto3 Firehose client.
   """
-  def __init__(self, stream_name: str, region: str):
+  def __init__(self, config):
     """
     Initialize the FirehoseClient.
     
@@ -22,8 +23,9 @@ class FirehoseClient:
 			stream_name (str): Delivery stream name.
       region (str): AWS Region
     """
-    self.delivery_stream_name = stream_name
-    self.region = region
+    self.config = config
+    self.delivery_stream_name = config.delivery_stream_name
+    self.region = config.region
     self.firehose = boto3.client("firehose", region_name=self.region)
     
   @backoff.on_exception(backoff.expo, Exception, max_tries=5, jitter=backoff.full_jitter)
