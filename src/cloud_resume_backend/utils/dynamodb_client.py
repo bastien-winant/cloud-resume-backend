@@ -22,34 +22,10 @@ class DynamoDBClient:
     self.dynamodb = boto3.client("dynamodb", region_name=self.region)
 
   @backoff.on_exception(backoff.expo, Exception, max_tries=5, jitter=backoff.full_jitter)
-  def write_record_batch(self, records):
-    put_requests = [
-      {
-        'PutRequest': {
-          'Item': {
-            'requestId': {'S': record["requestId"]},
-            'epoch': {'N': str(record["epoch"])},
-            'time': {'S': record.get("time", "")},
-            'sourceIp': {'S': record.get("sourceIp", "")},
-            'userAgent': {'S': record.get("userAgent", "")},
-            'referer': {'S': record.get("referer", "")},
-            'country': {'S': record.get("country", "")},
-            'countryCode': {'S': record.get("countryCode", "")},
-            'region': {'S': record.get("region", "")},
-            'regionName': {'S': record.get("regionName", "")},
-            'city': {'S': record.get("city", "")},
-            'zip': {'S': record.get("zip", "")},
-            'lat': {'N': str(record.get("lat", ""))},
-            'lon': {'N': str(record.get("lon", ""))},
-            'timezone': {'S': record.get("timezone", "")}
-          }
-        }
-      } for record in records
-    ]
-    
+  def write_record_batch(self, requests):
     try:
       self.dynamodb.batch_write_item(
-        RequestItems={self.table_name: put_requests},
+        RequestItems={self.table_name: requests},
       )
     except ClientError as err:
       logger.exception(

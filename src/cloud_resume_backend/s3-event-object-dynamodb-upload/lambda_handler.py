@@ -17,6 +17,30 @@ def get_logs_data(bucket, key):
   data = map(json.loads, body.split("\n"))
   return data
 
+def format_put_requests(records):
+  return [
+    {
+      'PutRequest': {
+        'Item': {
+          'requestId': {'S': record["requestId"]},
+          'epoch': {'N': str(record["epoch"])},
+          'time': {'S': record.get("time", "")},
+          'sourceIp': {'S': record.get("sourceIp", "")},
+          'userAgent': {'S': record.get("userAgent", "")},
+          'referer': {'S': record.get("referer", "")},
+          'country': {'S': record.get("country", "")},
+          'countryCode': {'S': record.get("countryCode", "")},
+          'region': {'S': record.get("region", "")},
+          'regionName': {'S': record.get("regionName", "")},
+          'city': {'S': record.get("city", "")},
+          'zip': {'S': record.get("zip", "")},
+          'lat': {'N': str(record.get("lat", ""))},
+          'lon': {'N': str(record.get("lon", ""))},
+          'timezone': {'S': record.get("timezone", "")}
+        }
+      }
+    } for record in records
+  ]
 
 def lambda_handler(event, _):
   config = get_config()
@@ -28,6 +52,7 @@ def lambda_handler(event, _):
 
   try:
     request_logs = get_logs_data(bucket=bucket, key=key)
-    client.write_record_batch(request_logs)
+    put_requests = format_put_requests(request_logs)
+    client.write_record_batch(put_requests)
   except Exception as e:
     print('Error getting object {} from bucket {}. Make sure they exist and your bucket is in the same region as this function.'.format(key, bucket))
