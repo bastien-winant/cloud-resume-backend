@@ -35,23 +35,3 @@ class DynamoDBClient:
         err.response["Error"]["Message"],
       )
       raise err
-
-  def get_record_count(self):
-    try:
-      response = self.dynamodb.describe_table(TableName=self.table_name)
-      return response['Table']['ItemCount']
-    except ClientError as err:
-      if err.response["Error"]["Code"] == "ResourceNotFoundException":
-        logger.exception(
-          "Table %s does not exist in region %s.",
-          self.table_name,
-          self.region
-        )
-      else:
-        logger.exception(
-          "Could not retrieve the row count from table %s. Here's why: %s: %s",
-          self.table_name,
-          err.response["Error"]["Code"],
-          err.response["Error"]["Message"],
-        )
-      raise err

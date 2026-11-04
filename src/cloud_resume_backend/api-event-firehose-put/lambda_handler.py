@@ -11,6 +11,10 @@ def lambda_handler(event, _):
   config = get_config()
   client = FirehoseClient(config)
 
+  headers = {
+    'Content-Type': 'application/json',
+  }
+
   try:
     client.put_record(event)
 
@@ -24,6 +28,7 @@ def lambda_handler(event, _):
 
   response = {
     "statusCode": response_code,
+    "headers": headers,
     "body": json.dumps(response_body)
   }
 
