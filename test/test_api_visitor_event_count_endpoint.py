@@ -30,12 +30,33 @@ class TestAPIVisitorEventCountEndpoint:
     response_body = get_api_event.json()
     assert 'count' in response_body
 
+  def test_get_request_should_return_number(self, get_api_event) -> None:
+    response_body = get_api_event.json()
+    count = response_body.get('count', '')
+    assert count.isnumeric()
+
   def test_should_accept_put_request(self, put_api_event) -> None:
     assert put_api_event.ok
 
   def test_put_request_should_return_count(self, put_api_event) -> None:
     response_body = put_api_event.json()
     assert 'count' in response_body
+
+  def test_put_request_should_return_number(self, put_api_event) -> None:
+    response_body = put_api_event.json()
+    count = response_body.get('count', '')
+    assert count.isnumeric()
+
+  def test_put_request_should_increase_count(self, get_api_event, put_api_event) -> None:
+    get_response_body = get_api_event.json()
+    get_count = int(get_response_body.get('count', ''))
+
+    put_response_body = put_api_event.json()
+    put_count = int(put_response_body.get('count', ''))
+
+    assert put_count == (get_count + 1)
+
+
 
   def test_should_refuse_post_request(self, post_api_event) -> None:
     assert not post_api_event.ok
