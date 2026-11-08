@@ -1,43 +1,57 @@
-import logging
-import boto3
-import backoff
 import json
+import logging
+import backoff
+import boto3
+from boto3.dynamodb.conditions import Key
+from botocore.exceptions import ClientError
 
 logger = logging.getLogger()
 
 class FirehoseClient:
   """
-  AWS Firehose client to send records metrics.
+  AWS Firehose client to send records and monitor metrics.
 
 	Attributes:
-    config (object): Configuration object with delivery stream name and region.
-		delivery_stream_name (str): Name of the Firehose delivery stream.
-		region (str): AWS region for the Firehose client.
-		firehose (boto3.client): Boto3 Firehose client.
+  	config (object): Configuration object with delivery stream name and region.
+    delivery_stream_name (str): Name of the Firehose delivery stream.
+    region (str): AWS region for Firehose and CloudWatch clients.
+    firehose (boto3.client): Boto3 Firehose client.
+    cloudwatch (boto3.client): Boto3 CloudWatch client.
   """
   def __init__(self, config):
     """
     Initialize the FirehoseClient.
-    
-    Args:
-			stream_name (str): Delivery stream name.
-      region (str): AWS Region
+
+		Args:
+    	config (object): Configuration object with delivery stream name and region.
     """
     self.config = config
     self.delivery_stream_name = config.delivery_stream_name
     self.region = config.region
     self.firehose = boto3.client("firehose", region_name=self.region)
+    self.cloudwatch = boto3.client("cloudwatch", region_name=self.region)
     
   @backoff.on_exception(backoff.expo, Exception, max_tries=5, jitter=backoff.full_jitter)
   def put_record(self, record: dict):
+    """
+    Put individual records to Firehose with backoff and retry.
+
+		Args:
+    	record (dict): The data record to be sent to Firehose.
+
+		This method attempts to send an individual record to the Firehose delivery stream.
+		It retries with exponential backoff in case of exceptions.
+    """
     try:
       entry = self._create_record_entry(record)
       response = self.firehose.put_record(DeliveryStreamName=self.delivery_stream_name, Record=entry)
       self._log_response(response, entry)
-    except Exception as e:
+    except Exception:
       logger.exception(f"Fail record: {record}.")
-      raise e
+      raise
 
+    return response
+    
   def _create_record_entry(self, record: dict) -> dict:
     """
     Create a record entry for Firehose.
@@ -50,15 +64,15 @@ class FirehoseClient:
     """
     return {"Data": json.dumps(record)}
   
-  def _log_response(self, response: dict, entry: dict) -> None:
+  def _log_response(self, response: dict, entry: dict):
     """
     Log the response from Firehose.
 
 		Args:
-			response (dict): The response from the Firehose put_record API call.
-			entry (dict): The record entry that was sent.
+    	response (dict): The response from the Firehose put_record API call.
+      entry (dict): The record entry that was sent.
     """
     if response["ResponseMetadata"]["HTTPStatusCode"] == 200:
       logger.info(f"Sent record: {entry}")
     else:
-      logger.error(f"Fail record: {entry}")
+    	logger.error(f"Fail record: {entry}")

@@ -1,6 +1,6 @@
 class Config:
   def __init__(self):
-    self.table_name = "CloudResumeAPIEvents"
+    self.delivery_stream_name = "cloud-resume-request-event-stream"
     self.region = "eu-central-1"
 
 def get_config():

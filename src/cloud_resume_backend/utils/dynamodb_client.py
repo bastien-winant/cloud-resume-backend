@@ -1,37 +1,31 @@
+from decimal import Decimal
+import json
 import logging
-import boto3
 import backoff
+import boto3
+from boto3.dynamodb.conditions import Key
 from botocore.exceptions import ClientError
 
 logger = logging.getLogger()
 
 class DynamoDBClient:
   """
-  AWS DynamoDB client to upload metrics.
+  AWS Firehose client to send records and monitor metrics.
 
-  Attributes:
-    config (object): Configuration object with table name and region.
-    table_name (str): Name of the DynamoDB table.
-    region (str): AWS region for the DynamoDB client.
-    dynamodb (boto3.client): Boto3 DynamoDB resource.
+    Attributes:
+		config (object): Configuration object with table name and region.
+		table_name (str): Name of the Firehose delivery stream.
+		region (str): AWS region for Firehose and CloudWatch clients.
+		dynamodb (boto3.client): Boto3 DynamoDB client.
   """
   def __init__(self, config):
+    """
+    Initialize the FirehoseClient.
+
+		Args:
+				config (object): Configuration object with delivery stream name and region.
+    """
     self.config = config
-    self.table_name = config.table_name
+    self.delivery_stream_name = config.delivery_stream_name
     self.region = config.region
     self.dynamodb = boto3.client("dynamodb", region_name=self.region)
-
-  @backoff.on_exception(backoff.expo, Exception, max_tries=5, jitter=backoff.full_jitter)
-  def write_record_batch(self, requests):
-    try:
-      self.dynamodb.batch_write_item(
-        RequestItems={self.table_name: requests},
-      )
-    except ClientError as err:
-      logger.exception(
-        "Couldn't load data into table %s. Here's why: %s: %s",
-        self.table_name,
-        err.response["Error"]["Code"],
-        err.response["Error"]["Message"],
-      )
-      raise err

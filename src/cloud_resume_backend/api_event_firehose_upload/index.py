@@ -1,27 +1,29 @@
-import logging
 import json
-from firehose_client import FirehoseClient
+import logging
+import boto3
 from firehose_config import get_config
+from firehose_client import FirehoseClient
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 
 def lambda_handler(event, _):
-  config = get_config()
-  client = FirehoseClient(config)
+  logger.info("Request: %s", event)
 
   headers = {
     'Content-Type': 'application/json',
   }
 
   try:
-    client.put_record(event)
+    config = get_config()
+    client = FirehoseClient(config)
+    record = client.put_record(event)
 
     response_code = 200
-    response_body = event.copy()
+    response_body = record.copy()
   except Exception as e:
-    logger.exception(f"Put record failed after retries and backoff: {e}")
+    logger.exception(f"Fail record: {event}.")
 
     response_code = 500
     response_body = {"message": str(e)}
