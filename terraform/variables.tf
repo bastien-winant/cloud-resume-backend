@@ -1,6 +1,10 @@
-variable "region" {
-  type        = string
-  description = "Default project region"
+variable "project_name" {
+  description = "Overall project name"
+  default     = "cloud-resume"
+}
+
+variable "project_region" {
+  description = "Deployment region name"
   default     = "eu-central-1"
 }
 
@@ -10,13 +14,7 @@ variable "environment" {
   default     = "dev"
 
   validation {
-    condition     = contains(["dev", "prod"], var.environment)
-    error_message = "Environment must be dev or prod."
+    condition     = contains(["dev", "staging", "prod"], var.environment)
+    error_message = "Environment must be dev, staging, or prod."
   }
-}
-
-variable "name_prefix" {
-  type        = string
-  description = "Shared prefix for resource names"
-  default     = "cloud-resume"
 }

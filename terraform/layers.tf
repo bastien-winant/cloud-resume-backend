@@ -1,52 +1,44 @@
-# IP GEOLOCATION MODULE
 resource "aws_lambda_layer_version" "ip_geolocation" {
-  layer_name  = "${var.name_prefix}-ip-geolocation"
-  description = "Dependencies for using the IP address geolocation module."
-  region      = var.region
-  filename    = "../src/cloud_resume_backend/utils/ip_geolocation_layer.zip"
-
+  filename                 = "../src/cloud_resume_backend/utils/ip_geolocation_layer.zip"
+  layer_name               = "ip-geolocation"
+  description              = "Return geolocation based on input IP address."
   compatible_architectures = ["x86_64", "arm64"]
   compatible_runtimes      = ["python3.14"]
+  source_code_hash         = filebase64sha256("../src/cloud_resume_backend/utils/ip_geolocation_layer.zip")
 }
 
-# FIREHOSE CLIENT & CONFIG
 resource "aws_lambda_layer_version" "firehose_client" {
-  layer_name  = "${var.name_prefix}-firehose-client"
-  description = "Dependencies for interacting with the FirehoseClient class."
-  region      = var.region
-  filename    = "../src/cloud_resume_backend/utils/firehose_client_layer.zip"
-
+  filename                 = "../src/cloud_resume_backend/utils/firehose_client_layer.zip"
+  layer_name               = "firehose-client"
+  description              = "Module for interacting with the Firehose service."
   compatible_architectures = ["x86_64", "arm64"]
   compatible_runtimes      = ["python3.14"]
+  source_code_hash         = filebase64sha256("../src/cloud_resume_backend/utils/firehose_client_layer.zip")
+}
+
+resource "aws_lambda_layer_version" "dynamodb_client" {
+  filename                 = "../src/cloud_resume_backend/utils/dynamodb_client_layer.zip"
+  layer_name               = "dynamodb-client"
+  description              = "Module for interacting with the DynamoDB service."
+  compatible_architectures = ["x86_64", "arm64"]
+  compatible_runtimes      = ["python3.14"]
+  source_code_hash         = filebase64sha256("../src/cloud_resume_backend/utils/dynamodb_client_layer.zip")
 }
 
 resource "aws_lambda_layer_version" "firehose_config" {
-  layer_name  = "${var.name_prefix}-firehose-config"
-  description = "Dependencies for interacting with the DynamoDBClient class."
-  region      = var.region
-  filename    = "../src/cloud_resume_backend/configs/firehose_config_layer.zip"
-
+  filename                 = "../src/cloud_resume_backend/config/firehose_config_layer.zip"
+  layer_name               = "firehose-config"
+  description              = "Defines Firehose stream name and region."
   compatible_architectures = ["x86_64", "arm64"]
   compatible_runtimes      = ["python3.14"]
-}
-
-# DYNAMODB CLIENT & CONFIG
-resource "aws_lambda_layer_version" "dynamodb_client" {
-  layer_name  = "${var.name_prefix}-dynamodb-client"
-  description = "Dependencies for interacting with the DynamoDBClient class."
-  region      = var.region
-  filename    = "../src/cloud_resume_backend/utils/dynamodb_client_layer.zip"
-
-  compatible_architectures = ["x86_64", "arm64"]
-  compatible_runtimes      = ["python3.14"]
+  source_code_hash         = filebase64sha256("../src/cloud_resume_backend/config/firehose_config_layer.zip")
 }
 
 resource "aws_lambda_layer_version" "dynamodb_config" {
-  layer_name  = "${var.name_prefix}-dynamodb-config"
-  description = "Dependencies for interacting with the DynamoDBClient class."
-  region      = var.region
-  filename    = "../src/cloud_resume_backend/configs/dynamodb_config_layer.zip"
-
+  filename                 = "../src/cloud_resume_backend/config/dynamodb_config_layer.zip"
+  layer_name               = "dynamodb-config"
+  description              = "Defines DynamoDB table name and region."
   compatible_architectures = ["x86_64", "arm64"]
   compatible_runtimes      = ["python3.14"]
+  source_code_hash         = filebase64sha256("../src/cloud_resume_backend/config/dynamodb_config_layer.zip")
 }
