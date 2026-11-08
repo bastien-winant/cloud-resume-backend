@@ -25,8 +25,7 @@ data "aws_iam_policy_document" "request_event_api_policy_document" {
     effect    = "Allow"
     resources = [
       aws_lambda_function.request_event_fh_put_lambda.arn,
-      aws_lambda_function.request_count_dynamodb_get_lambda.arn,
-      aws_lambda_function.request_count_dynamodb_put_lambda.arn
+      aws_lambda_function.request_count_dynamodb_lambda.arn,
     ]
     actions   = ["lambda:InvokeFunction"]
   }
@@ -81,32 +80,23 @@ resource "aws_apigatewayv2_route" "request_event_api_post_route" {
   target    = "integrations/${aws_apigatewayv2_integration.request_event_upload_integration.id}"
 }
 
-resource "aws_apigatewayv2_integration" "request_count_update_integration" {
+resource "aws_apigatewayv2_integration" "request_count_integration" {
   api_id                 = aws_apigatewayv2_api.request_event_api.id
   integration_type       = "AWS_PROXY"
   credentials_arn        = aws_iam_role.request_event_api_role.arn
-  integration_method     = "POST"
-  integration_uri        = aws_lambda_function.request_count_dynamodb_put_lambda.invoke_arn
+  integration_method = "POST"
+  integration_uri        = aws_lambda_function.request_count_dynamodb_lambda.invoke_arn
   payload_format_version = "2.0"
 }
 
 resource "aws_apigatewayv2_route" "request_count_api_put_route" {
   api_id    = aws_apigatewayv2_api.request_event_api.id
   route_key = "PUT /request-event/count"
-  target    = "integrations/${aws_apigatewayv2_integration.request_count_update_integration.id}"
-}
-
-resource "aws_apigatewayv2_integration" "request_count_get_integration" {
-  api_id                 = aws_apigatewayv2_api.request_event_api.id
-  integration_type       = "AWS_PROXY"
-  credentials_arn        = aws_iam_role.request_event_api_role.arn
-  integration_method     = "POST"
-  integration_uri        = aws_lambda_function.request_count_dynamodb_get_lambda.invoke_arn
-  payload_format_version = "2.0"
+  target    = "integrations/${aws_apigatewayv2_integration.request_count_integration.id}"
 }
 
 resource "aws_apigatewayv2_route" "request_count_api_get_route" {
   api_id    = aws_apigatewayv2_api.request_event_api.id
   route_key = "GET /request-event/count"
-  target    = "integrations/${aws_apigatewayv2_integration.request_count_get_integration.id}"
+  target    = "integrations/${aws_apigatewayv2_integration.request_count_integration.id}"
 }

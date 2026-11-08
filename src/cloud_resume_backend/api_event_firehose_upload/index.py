@@ -18,10 +18,10 @@ def lambda_handler(event, _):
   try:
     config = get_config()
     client = FirehoseClient(config)
-    record = client.put_record(event)
+    client.put_record(event)
 
     response_code = 200
-    response_body = record.copy()
+    response_body = event.copy()
   except Exception as e:
     logger.exception(f"Fail record: {event}.")
 
