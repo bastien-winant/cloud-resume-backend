@@ -10,7 +10,7 @@ output "count_endpoint" {
 
 output "stream_arn" {
   description = "Data Firehose stream ARN"
-  value       = aws_kinesis_firehose_delivery_stream.fh_stream.arn
+  value       = aws_kinesis_firehose_delivery_stream.stream.arn
 }
 
 output "bucket_arn" {

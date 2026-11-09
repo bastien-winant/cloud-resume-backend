@@ -20,7 +20,7 @@ def log_event(record: dict):
     logger.info(f"Sent record: {entry}")
   else:
     logger.error(f"Fail record: {entry}")
-    raise Exception(response["ResponseMetadata"])  
+    raise Exception(response["ResponseMetadata"])
 
 def update_event_count() -> str:
   response = dynamodb.update_item(

@@ -1,9 +1,9 @@
 locals {
-  fh_stream = "${var.project_name}-request-event-stream"
+  stream = "${var.project_name}-request-event-stream"
 }
 
-resource "aws_cloudwatch_log_group" "fh_stream_cloudwatch_log_group" {
-  name              = "/aws/kinesisfirehose/${local.fh_stream}"
+resource "aws_cloudwatch_log_group" "stream_log_group" {
+  name              = "/aws/kinesisfirehose/${local.stream}"
   retention_in_days = 14
 
   tags = {
@@ -25,15 +25,15 @@ data "aws_iam_policy_document" "firehose_assume_role" {
   }
 }
 
-resource "aws_iam_role" "fh_stream_role" {
-  name_prefix        = local.fh_stream
+resource "aws_iam_role" "stream_role" {
+  name_prefix        = local.stream
   assume_role_policy = data.aws_iam_policy_document.firehose_assume_role.json
 }
 
-data "aws_iam_policy_document" "fh_stream_policy_document" {
+data "aws_iam_policy_document" "stream_policy_document" {
   statement {
     effect    = "Allow"
-    resources = ["${aws_cloudwatch_log_group.fh_stream_cloudwatch_log_group.arn}:*"]
+    resources = ["${aws_cloudwatch_log_group.stream_log_group.arn}:*"]
 
     actions = [
       "logs:CreateLogStream",
@@ -60,18 +60,18 @@ data "aws_iam_policy_document" "fh_stream_policy_document" {
   }
 }
 
-resource "aws_iam_role_policy" "fh_stream_policy" {
-  name_prefix = local.fh_stream
-  role        = aws_iam_role.fh_stream_role.id
-  policy      = data.aws_iam_policy_document.fh_stream_policy_document.json
+resource "aws_iam_role_policy" "stream_policy" {
+  name_prefix = local.stream
+  role        = aws_iam_role.stream_role.id
+  policy      = data.aws_iam_policy_document.stream_policy_document.json
 }
 
-resource "aws_kinesis_firehose_delivery_stream" "fh_stream" {
-  name        = local.fh_stream
+resource "aws_kinesis_firehose_delivery_stream" "stream" {
+  name        = local.stream
   destination = "extended_s3"
 
   extended_s3_configuration {
-    role_arn   = aws_iam_role.fh_stream_role.arn
+    role_arn   = aws_iam_role.stream_role.arn
     bucket_arn = aws_s3_bucket.bucket.arn
 
     buffering_size = 64
@@ -111,7 +111,7 @@ resource "aws_kinesis_firehose_delivery_stream" "fh_stream" {
 
       schema_configuration {
         database_name = aws_glue_catalog_table.table.database_name
-        role_arn      = aws_iam_role.fh_stream_role.arn
+        role_arn      = aws_iam_role.stream_role.arn
         table_name    = aws_glue_catalog_table.table.name
       }
     }

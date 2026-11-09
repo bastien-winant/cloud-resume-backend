@@ -51,7 +51,7 @@ data "aws_iam_policy_document" "upload_lambda_policy_document" {
   # permission to send data to the Firehose stream
   statement {
     effect    = "Allow"
-    resources = [aws_kinesis_firehose_delivery_stream.fh_stream.arn]
+    resources = [aws_kinesis_firehose_delivery_stream.stream.arn]
     actions   = ["firehose:PutRecord"]
   }
 
