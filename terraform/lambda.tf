@@ -1,7 +1,7 @@
 locals {
   request_event_firehose_put_function       = "${var.project_name}-firehose-put"
   request_event_firehose_transform_function = "${var.project_name}-firehose-transform"
-  request_count_dynamodb_function       = "${var.project_name}-dynamodb-put"
+  request_count_dynamodb_function           = "${var.project_name}-dynamodb-put"
 }
 
 data "aws_iam_policy_document" "lambda_assume_role" {
@@ -209,8 +209,8 @@ data "aws_iam_policy_document" "request_count_dynamodb_lambda_policy_document" {
   }
 
   statement {
-    effect = "Allow"
-    resources = [ aws_dynamodb_table.request_metrics_table.arn ]
+    effect    = "Allow"
+    resources = [aws_dynamodb_table.request_metrics_table.arn]
 
     actions = [
       "dynamodb:GetItem",

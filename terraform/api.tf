@@ -22,12 +22,12 @@ resource "aws_iam_role" "request_event_api_role" {
 
 data "aws_iam_policy_document" "request_event_api_policy_document" {
   statement {
-    effect    = "Allow"
+    effect = "Allow"
     resources = [
       aws_lambda_function.request_event_fh_put_lambda.arn,
       aws_lambda_function.request_count_dynamodb_lambda.arn,
     ]
-    actions   = ["lambda:InvokeFunction"]
+    actions = ["lambda:InvokeFunction"]
   }
 }
 
@@ -84,7 +84,7 @@ resource "aws_apigatewayv2_integration" "request_count_integration" {
   api_id                 = aws_apigatewayv2_api.request_event_api.id
   integration_type       = "AWS_PROXY"
   credentials_arn        = aws_iam_role.request_event_api_role.arn
-  integration_method = "POST"
+  integration_method     = "POST"
   integration_uri        = aws_lambda_function.request_count_dynamodb_lambda.invoke_arn
   payload_format_version = "2.0"
 }

@@ -52,6 +52,12 @@ data "aws_iam_policy_document" "request_event_stream_policy_document" {
     resources = ["${aws_lambda_function.request_event_fh_transform_lambda.arn}:$LATEST"]
     actions   = ["lambda:InvokeFunction"]
   }
+
+  statement {
+    effect    = "Allow"
+    resources = ["*"]
+    actions   = ["glue:GetTableVersions"]
+  }
 }
 
 resource "aws_iam_role_policy" "request_event_stream_policy" {
@@ -68,6 +74,8 @@ resource "aws_kinesis_firehose_delivery_stream" "request_event_stream" {
     role_arn   = aws_iam_role.request_event_stream_role.arn
     bucket_arn = aws_s3_bucket.request_events_bucket.arn
 
+    buffering_size = 64
+
     processing_configuration {
       enabled = true
 
@@ -79,9 +87,33 @@ resource "aws_kinesis_firehose_delivery_stream" "request_event_stream" {
           parameter_value = "${aws_lambda_function.request_event_fh_transform_lambda.arn}:$LATEST"
         }
       }
+
+      processors {
+        type = "AppendDelimiterToRecord"
+      }
     }
 
     prefix              = "logs/year=!{timestamp:yyyy}/month=!{timestamp:MM}/day=!{timestamp:dd}/"
     error_output_prefix = "errors/year=!{timestamp:yyyy}/month=!{timestamp:MM}/day=!{timestamp:dd}/!{firehose:error-output-type}/"
+
+    data_format_conversion_configuration {
+      input_format_configuration {
+        deserializer {
+          hive_json_ser_de {}
+        }
+      }
+
+      output_format_configuration {
+        serializer {
+          parquet_ser_de {}
+        }
+      }
+
+      schema_configuration {
+        database_name = aws_glue_catalog_table.table.database_name
+        role_arn      = aws_iam_role.request_event_stream_role.arn
+        table_name    = aws_glue_catalog_table.table.name
+      }
+    }
   }
 }
