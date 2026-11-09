@@ -24,8 +24,8 @@ data "aws_iam_policy_document" "api_policy_document" {
   statement {
     effect = "Allow"
     resources = [
-      aws_lambda_function.fh_put_lambda.arn,
-      aws_lambda_function.request_count_dynamodb_lambda.arn,
+      aws_lambda_function.upload_lambda.arn,
+      aws_lambda_function.count_lambda.arn,
     ]
     actions = ["lambda:InvokeFunction"]
   }
@@ -42,7 +42,7 @@ resource "aws_apigatewayv2_api" "api" {
   protocol_type = "HTTP"
 
   cors_configuration {
-    allow_methods = ["POST", "GET", "PUT"]
+    allow_methods = ["POST", "GET"]
     allow_origins = ["*"]
   }
 
@@ -65,19 +65,19 @@ resource "aws_apigatewayv2_stage" "api_stage" {
   }
 }
 
-resource "aws_apigatewayv2_integration" "request_event" {
+resource "aws_apigatewayv2_integration" "upload" {
   api_id                 = aws_apigatewayv2_api.api.id
   integration_type       = "AWS_PROXY"
   credentials_arn        = aws_iam_role.api_role.arn
   integration_method     = "POST"
-  integration_uri        = aws_lambda_function.fh_put_lambda.invoke_arn
+  integration_uri        = aws_lambda_function.upload_lambda.invoke_arn
   payload_format_version = "2.0"
 }
 
-resource "aws_apigatewayv2_route" "api_post_route" {
+resource "aws_apigatewayv2_route" "upload" {
   api_id    = aws_apigatewayv2_api.api.id
   route_key = "POST /request-event"
-  target    = "integrations/${aws_apigatewayv2_integration.request_event.id}"
+  target    = "integrations/${aws_apigatewayv2_integration.upload.id}"
 }
 
 resource "aws_apigatewayv2_integration" "count" {
@@ -85,17 +85,11 @@ resource "aws_apigatewayv2_integration" "count" {
   integration_type       = "AWS_PROXY"
   credentials_arn        = aws_iam_role.api_role.arn
   integration_method     = "POST"
-  integration_uri        = aws_lambda_function.request_count_dynamodb_lambda.invoke_arn
+  integration_uri        = aws_lambda_function.count_lambda.invoke_arn
   payload_format_version = "2.0"
 }
 
-resource "aws_apigatewayv2_route" "count_put" {
-  api_id    = aws_apigatewayv2_api.api.id
-  route_key = "PUT /request-event/count"
-  target    = "integrations/${aws_apigatewayv2_integration.count.id}"
-}
-
-resource "aws_apigatewayv2_route" "count_get" {
+resource "aws_apigatewayv2_route" "count" {
   api_id    = aws_apigatewayv2_api.api.id
   route_key = "GET /request-event/count"
   target    = "integrations/${aws_apigatewayv2_integration.count.id}"

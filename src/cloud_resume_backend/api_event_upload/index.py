@@ -1,29 +1,28 @@
-import logging
 import json
+import logging
 import boto3
-
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
+stream_name = "cloud-resume-request-event-stream"
 table_name = "cloud-resume-request-metrics"
 region = "eu-central-1"
 
+firehose = boto3.client("firehose", region_name=region)
 dynamodb = boto3.client("dynamodb", region_name=region)
 
+def log_event(record: dict):
+  entry = {"Data": json.dumps(record)}
+  response = firehose.put_record(DeliveryStreamName=stream_name, Record=entry)
 
-def get_count():
-  response = dynamodb.get_item(
-    TableName=table_name,
-    Key={'Metric': { 'S': 'Count' }},
-    ExpressionAttributeNames={'#V': 'Value'},
-    ProjectionExpression='#V'
-  )
+  if response["ResponseMetadata"]["HTTPStatusCode"] == 200:
+    logger.info(f"Sent record: {entry}")
+  else:
+    logger.error(f"Fail record: {entry}")
+    raise Exception(response["ResponseMetadata"])  
 
-  return response["Item"]["Value"]["N"]
-
-
-def update_count():
+def update_event_count() -> str:
   response = dynamodb.update_item(
     TableName=table_name,
     ExpressionAttributeNames={'#V': 'Value'},
@@ -38,30 +37,27 @@ def update_count():
 
   return response["Attributes"]["Value"]["N"]
 
-
-operations = {
-  'GET': get_count,
-  'PUT': update_count,
-}
-
-
 def lambda_handler(event, _):
+  logger.info("Request: %s", event)
+
   headers = {
     'Content-Type': 'application/json',
   }
 
   try:
-    operation = event['requestContext']['http']['method']
-    if operation in operations:
-      count = operations[operation]()
+    log_event(event)
+    count = update_event_count()
 
-      response_code = 200
-      response_body = {'count': count}
-    else:
-      raise Exception("unsupported HTTP operation")
-  except Exception as err:
+    response_code = 200
+    response_body = {
+      'event': event,
+      'count': count
+    }
+  except Exception as e:
+    logger.exception(f"Fail record: {event}.")
+
     response_code = 500
-    response_body = {"message": str(err)}
+    response_body = {"message": str(e)}
 
   response = {
     "statusCode": response_code,

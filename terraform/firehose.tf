@@ -49,7 +49,7 @@ data "aws_iam_policy_document" "fh_stream_policy_document" {
 
   statement {
     effect    = "Allow"
-    resources = ["${aws_lambda_function.fh_transform_lambda.arn}:$LATEST"]
+    resources = ["${aws_lambda_function.transform_lambda.arn}:$LATEST"]
     actions   = ["lambda:InvokeFunction"]
   }
 
@@ -84,7 +84,7 @@ resource "aws_kinesis_firehose_delivery_stream" "fh_stream" {
 
         parameters {
           parameter_name  = "LambdaArn"
-          parameter_value = "${aws_lambda_function.fh_transform_lambda.arn}:$LATEST"
+          parameter_value = "${aws_lambda_function.transform_lambda.arn}:$LATEST"
         }
       }
 
