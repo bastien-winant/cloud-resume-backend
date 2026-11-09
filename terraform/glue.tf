@@ -26,7 +26,7 @@ resource "aws_glue_catalog_table" "table" {
   }
 
   storage_descriptor {
-    location      = "s3://${aws_s3_bucket.request_events_bucket.id}/logs"
+    location      = "s3://${aws_s3_bucket.bucket.id}/logs"
     input_format  = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat"
     output_format = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat"
 
@@ -110,5 +110,5 @@ resource "aws_glue_catalog_table" "table" {
     }
   }
 
-  depends_on = [aws_s3_bucket.request_events_bucket]
+  depends_on = [aws_s3_bucket.bucket]
 }
