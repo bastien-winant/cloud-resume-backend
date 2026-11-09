@@ -32,13 +32,13 @@ resource "aws_cloudwatch_log_group" "api_log_group" {
 
 data "aws_iam_policy_document" "api_policy_document" {
   statement {
-    effect = "Allow"
-    resources = [ "${aws_cloudwatch_log_group.api_log_group.arn}:*" ]
-    actions = [ 
+    effect    = "Allow"
+    resources = ["${aws_cloudwatch_log_group.api_log_group.arn}:*"]
+    actions = [
       "logs:CreateLogDelivery",
       "logs:UpdateLogDelivery",
       "logs:PutResourcePolicy",
-      "logs:DescribeResourcePolicies"
+      # "logs:DescribeResourcePolicies"
     ]
   }
 
@@ -82,7 +82,7 @@ resource "aws_apigatewayv2_stage" "api_stage" {
 
   access_log_settings {
     destination_arn = aws_cloudwatch_log_group.api_log_group.arn
-    format = "$context.identity.sourceIp - - [$context.requestTime] '$context.httpMethod $context.routeKey $context.protocol' $context.status $context.responseLength $context.requestId $context.extendedRequestId"
+    format          = "{ 'requestId':'$context.requestId', 'ip': '$context.identity.sourceIp', 'requestTime':'$context.requestTime', 'httpMethod':'$context.httpMethod','routeKey':'$context.routeKey', 'status':'$context.status','protocol':'$context.protocol', 'responseLength':'$context.responseLength', 'extendedRequestId': '$context.extendedRequestId' }"
   }
 
   tags = {

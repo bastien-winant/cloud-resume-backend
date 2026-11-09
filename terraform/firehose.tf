@@ -12,6 +12,11 @@ resource "aws_cloudwatch_log_group" "stream_log_group" {
   }
 }
 
+resource "aws_cloudwatch_log_stream" "log_stream" {
+  name           = "DestinationDelivery"
+  log_group_name = aws_cloudwatch_log_group.stream_log_group.name
+}
+
 data "aws_iam_policy_document" "firehose_assume_role" {
   statement {
     effect = "Allow"
@@ -34,11 +39,7 @@ data "aws_iam_policy_document" "stream_policy_document" {
   statement {
     effect    = "Allow"
     resources = ["${aws_cloudwatch_log_group.stream_log_group.arn}:*"]
-
-    actions = [
-      "logs:CreateLogStream",
-      "logs:PutLogEvents"
-    ]
+    actions   = ["logs:PutLogEvents"]
   }
 
   statement {
@@ -74,7 +75,7 @@ resource "aws_kinesis_firehose_delivery_stream" "stream" {
     role_arn   = aws_iam_role.stream_role.arn
     bucket_arn = aws_s3_bucket.bucket.arn
 
-    buffering_size = 64
+    buffering_size = 128
 
     processing_configuration {
       enabled = true
@@ -114,6 +115,12 @@ resource "aws_kinesis_firehose_delivery_stream" "stream" {
         role_arn      = aws_iam_role.stream_role.arn
         table_name    = aws_glue_catalog_table.table.name
       }
+    }
+
+    cloudwatch_logging_options {
+      enabled         = true
+      log_group_name  = aws_cloudwatch_log_group.stream_log_group.name
+      log_stream_name = aws_cloudwatch_log_stream.log_stream.name
     }
   }
 }
