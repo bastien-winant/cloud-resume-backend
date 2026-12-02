@@ -1,3 +1,8 @@
+variable "account_id" {
+  description = "ID of the account under which the resources will be deployed"
+  type = string
+}
+
 variable "aws_region" {
   description = "AWS region where resources will be created"
   type        = string
@@ -20,12 +25,6 @@ variable "name_prefix" {
   default     = "cloud-resume"
 }
 
-variable "cloudwatch_retention_days" {
-  description = "Number of days to retain CloudWatch logs"
-  type        = number
-  default     = 14
-}
-
 variable "tags" {
   description = "Common tags to be applied to all resources"
   type        = map(string)
@@ -35,6 +34,7 @@ variable "tags" {
   }
 }
 
-variable "account_id" {
-  type = string
+variable "bucket_name" {
+  description = "Name of the S3 bucket that stores website visit logs"
+  type        = string
 }

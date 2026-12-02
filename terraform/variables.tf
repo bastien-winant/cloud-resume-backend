@@ -35,6 +35,12 @@ variable "tags" {
   }
 }
 
+variable "bucket_name" {
+  description = "Name of the S3 bucket that stores website visit logs"
+  type        = string
+  default     = "request-events"
+}
+
 variable "catalog_table_name" {
   description = "Name of the Glue catalog table for request events"
   type        = string
