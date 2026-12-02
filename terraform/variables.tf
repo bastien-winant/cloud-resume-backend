@@ -34,3 +34,9 @@ variable "tags" {
     ManagedBy = "Terraform"
   }
 }
+
+variable "catalog_table_name" {
+  description = "Name of the Glue catalog table for request events"
+  type        = string
+  default     = "request-events"
+}
