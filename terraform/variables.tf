@@ -14,7 +14,7 @@ variable "environment" {
   }
 }
 
-variable "bucket_prefix" {
+variable "name_prefix" {
   description = "Prefix for S3 bucket name (must be globally unique)"
   type        = string
   default     = "cloud-resume"

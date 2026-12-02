@@ -1,5 +1,5 @@
 resource "aws_s3_bucket" "logs" {
-  bucket           = format("%s-request-events-%s-%s-an", var.bucket_prefix, var.account_id, var.aws_region)
+  bucket           = format("%s-request-events-%s-%s-an", var.name_prefix, var.account_id, var.aws_region)
   bucket_namespace = "account-regional"
   force_destroy    = var.environment != "prod"
 }
