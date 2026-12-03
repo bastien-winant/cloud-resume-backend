@@ -1,10 +1,36 @@
 import json
 import logging
 import base64
-from ip_geolocation import get_geolocation
+import requests
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
+
+def _get_geolocation(ip_address: str) -> dict:
+  base_url = "http://ip-api.com/json"
+  response = requests.get(f"{base_url}/{ip_address}")
+
+  if not response.ok:
+    return {}
+
+  data = response.json()
+
+  if data.get("status") != "success":
+    return {}
+
+  geolocation = {
+    "country": data.get("country", ""),
+    "countryCode": data.get("countryCode", ""),
+    "region": data.get("region", ""),
+    "regionName": data.get("regionName", ""),
+    "city": data.get("city", ""),
+    "zip": data.get("zip", ""),
+    "lat": data.get("lat"),
+    "lon": data.get("lon"),
+    "timezone": data.get("timezone", "")
+  }
+
+  return geolocation
 
 
 def _format_record(record: dict) -> dict:
@@ -39,7 +65,7 @@ def lambda_handler(event, _):
     formatted_payload_data = _format_record(payload_data)
 
     ip_address = formatted_payload_data.get("sourceIp")
-    geolocation = get_geolocation(ip_address)
+    geolocation = _get_geolocation(ip_address)
     formatted_payload_data.update(geolocation)
 
     formatted_payload = json.dumps(formatted_payload_data)
