@@ -74,7 +74,7 @@ data "archive_file" "upload" {
   output_path = replace(local.script_path, "py", "zip")
 }
 
-resource "aws_lambda_function" "transform" {
+resource "aws_lambda_function" "upload" {
   filename      = data.archive_file.upload.output_path
   function_name = local.function_name
   role          = aws_iam_role.role.arn

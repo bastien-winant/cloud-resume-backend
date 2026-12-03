@@ -1,61 +1,61 @@
 locals {
-  api = "${var.project_name}-request-events"
+  api = "${var.name_prefix}-request-events"
 }
 
-data "aws_iam_policy_document" "api_gateway_assume_role" {
+data "aws_iam_policy_document" "assume_role" {
   statement {
-    effect = "Allow"
+    effect  = "Allow"
+    actions = ["sts:AssumeRole"]
 
     principals {
       type        = "Service"
       identifiers = ["apigateway.amazonaws.com"]
     }
 
-    actions = ["sts:AssumeRole"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [var.account_id]
+    }
   }
 }
 
-resource "aws_iam_role" "api_role" {
-  name_prefix        = local.api
-  assume_role_policy = data.aws_iam_policy_document.api_gateway_assume_role.json
+resource "aws_iam_role" "role" {
+  name_prefix          = local.api
+  assume_role_policy   = data.aws_iam_policy_document.assume_role.json
+  max_session_duration = 3600
 }
 
-resource "aws_cloudwatch_log_group" "api_log_group" {
+resource "aws_cloudwatch_log_group" "log_group" {
   name              = "/aws/apigateway/${local.api}"
-  retention_in_days = 14
-
-  tags = {
-    Environment = var.environment
-    Application = var.project_name
-  }
+  retention_in_days = var.cloudwatch_retention_days
 }
 
-data "aws_iam_policy_document" "api_policy_document" {
+data "aws_iam_policy_document" "policy_document" {
   statement {
     effect    = "Allow"
-    resources = ["${aws_cloudwatch_log_group.api_log_group.arn}:*"]
+    resources = ["${aws_cloudwatch_log_group.log_group.arn}:*"]
     actions = [
       "logs:CreateLogDelivery",
       "logs:UpdateLogDelivery",
-      "logs:PutResourcePolicy",
-      # "logs:DescribeResourcePolicies"
+      "logs:PutResourcePolicy"
     ]
   }
 
   statement {
     effect = "Allow"
     resources = [
-      aws_lambda_function.upload_lambda.arn,
-      aws_lambda_function.count_lambda.arn,
+      var.upload_function_arn,
+      var.count_function_arn,
     ]
     actions = ["lambda:InvokeFunction"]
   }
 }
 
-resource "aws_iam_role_policy" "api_policy" {
+resource "aws_iam_role_policy" "policy" {
   name_prefix = local.api
-  role        = aws_iam_role.api_role.id
-  policy      = data.aws_iam_policy_document.api_policy_document.json
+  role        = aws_iam_role.role.id
+  policy      = data.aws_iam_policy_document.policy_document.json
 }
 
 resource "aws_apigatewayv2_api" "api" {
@@ -68,11 +68,6 @@ resource "aws_apigatewayv2_api" "api" {
   }
 
   ip_address_type = "dualstack"
-
-  tags = {
-    Environment = var.environment
-    Application = var.project_name
-  }
 }
 
 resource "aws_apigatewayv2_stage" "api_stage" {
@@ -81,22 +76,17 @@ resource "aws_apigatewayv2_stage" "api_stage" {
   auto_deploy = true
 
   access_log_settings {
-    destination_arn = aws_cloudwatch_log_group.api_log_group.arn
+    destination_arn = aws_cloudwatch_log_group.log_group.arn
     format          = "{ 'requestId':'$context.requestId', 'ip': '$context.identity.sourceIp', 'requestTime':'$context.requestTime', 'httpMethod':'$context.httpMethod','routeKey':'$context.routeKey', 'status':'$context.status','protocol':'$context.protocol', 'responseLength':'$context.responseLength', 'extendedRequestId': '$context.extendedRequestId' }"
-  }
-
-  tags = {
-    Environment = var.environment
-    Application = var.project_name
   }
 }
 
 resource "aws_apigatewayv2_integration" "upload" {
   api_id                 = aws_apigatewayv2_api.api.id
   integration_type       = "AWS_PROXY"
-  credentials_arn        = aws_iam_role.api_role.arn
+  credentials_arn        = aws_iam_role.role.arn
   integration_method     = "POST"
-  integration_uri        = aws_lambda_function.upload_lambda.invoke_arn
+  integration_uri        = var.upload_function_invoke_arn
   payload_format_version = "2.0"
 }
 
@@ -109,9 +99,9 @@ resource "aws_apigatewayv2_route" "upload" {
 resource "aws_apigatewayv2_integration" "count" {
   api_id                 = aws_apigatewayv2_api.api.id
   integration_type       = "AWS_PROXY"
-  credentials_arn        = aws_iam_role.api_role.arn
+  credentials_arn        = aws_iam_role.role.arn
   integration_method     = "POST"
-  integration_uri        = aws_lambda_function.count_lambda.invoke_arn
+  integration_uri        = var.count_function_invoke_arn
   payload_format_version = "2.0"
 }
 

@@ -76,3 +76,26 @@ module "upload_lambda" {
   stream_arn                = module.events_stream.arn
   table_arn                 = module.dynamodb_metrics_table.arn
 }
+
+module "count_lambda" {
+  source = "./modules/request-count-lambda"
+
+  account_id                = local.account_id
+  environment               = var.environment
+  name_prefix               = var.name_prefix
+  cloudwatch_retention_days = var.cloudwatch_retention_days
+  tags                      = var.tags
+  table_arn                 = module.dynamodb_metrics_table.arn
+}
+
+module "api" {
+  source = "./modules/apigateway"
+
+  account_id                 = local.account_id
+  name_prefix                = var.name_prefix
+  cloudwatch_retention_days  = var.cloudwatch_retention_days
+  upload_function_arn        = module.upload_lambda.arn
+  upload_function_invoke_arn = module.upload_lambda.invoke_arn
+  count_function_arn         = module.count_lambda.arn
+  count_function_invoke_arn  = module.count_lambda.invoke_arn
+}

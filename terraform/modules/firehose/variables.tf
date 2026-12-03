@@ -25,12 +25,12 @@ variable "cloudwatch_retention_days" {
 
 variable "bucket_arn" {
   description = "ARN of the S3 bucket to which to send the request data"
-  type        = number
+  type        = string
 }
 
 variable "transform_lambda_arn" {
   description = "ARN of the record transformation Lambda function"
-  type        = number
+  type        = string
 }
 
 variable "database_name" {
