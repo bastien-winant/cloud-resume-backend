@@ -1,9 +1,9 @@
-output "bucket_id" {
+output "id" {
   description = "The name of the bucket"
   value       = aws_s3_bucket.logs.id
 }
 
-output "bucket_arn" {
+output "arn" {
   description = "The ARN of the bucket"
   value       = aws_s3_bucket.logs.arn
 }
