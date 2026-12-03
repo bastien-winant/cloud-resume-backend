@@ -1,5 +1,9 @@
+locals {
+  database = var.name_prefix
+}
+
 resource "aws_glue_catalog_database" "database" {
-  name = var.name_prefix
+  name = local.database
 }
 
 resource "aws_glue_catalog_table" "table" {
