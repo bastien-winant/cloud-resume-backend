@@ -1,26 +1,10 @@
-locals {
-  request_events  = "${var.name_prefix}-request-events"
-  request_metrics = "${var.name_prefix}-request-metrics"
-}
-
-resource "aws_dynamodb_table" "request_events" {
-  name         = local.request_events
-  billing_mode = "PAY_PER_REQUEST"
-  hash_key     = "requestId"
+resource "aws_dynamodb_table" "table" {
+  name         = var.table_name
+  billing_mode = var.billing_mode
+  hash_key     = var.hash_key_name
 
   attribute {
-    name = "requestId"
-    type = "S"
-  }
-}
-
-resource "aws_dynamodb_table" "request_metrics" {
-  name         = local.request_metrics
-  billing_mode = "PAY_PER_REQUEST"
-  hash_key     = "Metric"
-
-  attribute {
-    name = "Metric"
-    type = "S"
+    name = var.hash_key_name
+    type = var.hash_key_type
   }
 }
