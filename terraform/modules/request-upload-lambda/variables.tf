@@ -1,7 +1,6 @@
-variable "aws_region" {
-  description = "AWS region where resources will be created"
+variable "account_id" {
+  description = "ID of the account under which the resources will be deployed"
   type        = string
-  default     = "eu-central-1"
 }
 
 variable "environment" {
@@ -14,31 +13,27 @@ variable "environment" {
   }
 }
 
-variable "bucket_prefix" {
+variable "name_prefix" {
   description = "Prefix for S3 bucket name (must be globally unique)"
   type        = string
-  default     = "cloud-resume"
-}
-
-variable "cloudwatch_retention_days" {
-  description = "Number of days to retain CloudWatch logs"
-  type        = number
-  default     = 14
 }
 
 variable "tags" {
   description = "Common tags to be applied to all resources"
   type        = map(string)
-  default = {
-    Project   = "Cloud Resume Challenge"
-    ManagedBy = "Terraform"
-  }
 }
 
-variable "account_id" {
-  type = string
+variable "cloudwatch_retention_days" {
+  description = "Number of days to retain CloudWatch logs"
+  type        = number
 }
 
-variable "api_name" {
-  type = string
+variable "stream_arn" {
+  description = "ARN of the Firehose data stream"
+  type        = string
+}
+
+variable "table_arn" {
+  description = "ARN of the DynamDB table"
+  type        = string
 }

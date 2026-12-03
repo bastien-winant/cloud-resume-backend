@@ -1,9 +1,9 @@
 output "id" {
   description = "The name of the bucket"
-  value       = aws_s3_bucket.logs.id
+  value       = aws_s3_bucket.request_events.id
 }
 
 output "arn" {
   description = "The ARN of the bucket"
-  value       = aws_s3_bucket.logs.arn
+  value       = aws_s3_bucket.request_events.arn
 }

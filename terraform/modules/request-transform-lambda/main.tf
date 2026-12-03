@@ -1,7 +1,7 @@
 locals {
   function_name = "${var.name_prefix}-api-request-transform"
-  layer_path = "${path.root}/../src/cloud_resume_backend/layers/requests"
-  script_path = "${path.root}/../src/cloud_resume_backend/scripts/TransformRequestRecord.py"
+  layer_path    = "${path.root}/../src/cloud_resume_backend/layers/requests"
+  script_path   = "${path.root}/../src/cloud_resume_backend/scripts/TransformRequestRecord.py"
 }
 
 resource "aws_cloudwatch_log_group" "transform" {
@@ -13,7 +13,7 @@ resource "aws_cloudwatch_log_group" "transform" {
   })
 }
 
-data "aws_iam_policy_document" "lambda_assume_role" {
+data "aws_iam_policy_document" "assume_role" {
   statement {
     effect  = "Allow"
     actions = ["sts:AssumeRole"]
@@ -32,14 +32,13 @@ data "aws_iam_policy_document" "lambda_assume_role" {
 }
 
 # IAM role for Lambda to assume
-resource "aws_iam_role" "lambda_role" {
+resource "aws_iam_role" "role" {
   name_prefix          = local.function_name
-  assume_role_policy   = data.aws_iam_policy_document.lambda_assume_role.json
+  assume_role_policy   = data.aws_iam_policy_document.assume_role.json
   max_session_duration = 3600
-  tags                 = var.tags
 }
 
-data "aws_iam_policy_document" "lambda_policy_document" {
+data "aws_iam_policy_document" "policy_document" {
   # permission to write to the Cloudwatch log group
   statement {
     effect    = "Allow"
@@ -52,10 +51,10 @@ data "aws_iam_policy_document" "lambda_policy_document" {
   }
 }
 
-resource "aws_iam_role_policy" "lambda_policy" {
+resource "aws_iam_role_policy" "policy" {
   name_prefix = local.function_name
-  role        = aws_iam_role.lambda_role.id
-  policy      = data.aws_iam_policy_document.lambda_policy_document.json
+  role        = aws_iam_role.role.id
+  policy      = data.aws_iam_policy_document.policy_document.json
 }
 
 data "archive_file" "requests" {
@@ -82,7 +81,7 @@ data "archive_file" "transform" {
 resource "aws_lambda_function" "transform" {
   filename      = data.archive_file.transform.output_path
   function_name = local.function_name
-  role          = aws_iam_role.lambda_role.arn
+  role          = aws_iam_role.role.arn
   handler       = "TransformRequestRecord.lambda_handler"
   code_sha256   = data.archive_file.transform.output_base64sha256
 
@@ -104,6 +103,6 @@ resource "aws_lambda_function" "transform" {
     }
   }
 
-  layers = [ aws_lambda_layer_version.requests.arn ]
-  depends_on = [ aws_cloudwatch_log_group.transform, aws_lambda_layer_version.requests ]
+  layers     = [aws_lambda_layer_version.requests.arn]
+  depends_on = [aws_cloudwatch_log_group.transform, aws_lambda_layer_version.requests]
 }

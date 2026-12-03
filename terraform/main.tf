@@ -14,7 +14,7 @@ locals {
   account_id = data.aws_caller_identity.current.account_id
 }
 
-module "logs_bucket" {
+module "events_bucket" {
   source = "./modules/s3"
 
   account_id  = local.account_id
@@ -25,13 +25,6 @@ module "logs_bucket" {
   bucket_name = var.bucket_name
 }
 
-module "dynamodb_events_table" {
-  source = "./modules/dynamodb"
-
-  table_name    = "${var.name_prefix}-request-events"
-  hash_key_name = "requestId"
-}
-
 module "glue_events_table" {
   source = "./modules/glue"
 
@@ -39,7 +32,7 @@ module "glue_events_table" {
   environment        = var.environment
   name_prefix        = var.name_prefix
   catalog_table_name = var.catalog_table_name
-  bucket_id          = module.logs_bucket.id
+  bucket_id          = module.events_bucket.id
 }
 
 module "transform_lambda" {
@@ -59,8 +52,27 @@ module "events_stream" {
   name_prefix               = var.name_prefix
   cloudwatch_retention_days = var.cloudwatch_retention_days
   tags                      = var.tags
-  bucket_arn                = module.logs_bucket.arn
+  bucket_arn                = module.events_bucket.arn
   transform_lambda_arn      = module.transform_lambda.arn
   database_name             = module.glue_events_table.database_name
   table_name                = module.glue_events_table.table_name
+}
+
+module "dynamodb_metrics_table" {
+  source = "./modules/dynamodb"
+
+  table_name    = "${var.name_prefix}-request-metrics"
+  hash_key_name = "requestId"
+}
+
+module "upload_lambda" {
+  source = "./modules/request-upload-lambda"
+
+  account_id                = local.account_id
+  environment               = var.environment
+  name_prefix               = var.name_prefix
+  cloudwatch_retention_days = var.cloudwatch_retention_days
+  tags                      = var.tags
+  stream_arn                = module.events_stream.arn
+  table_arn                 = module.dynamodb_metrics_table.arn
 }
