@@ -51,12 +51,7 @@ variable "upload_invoke_arn" {
   type        = string
 }
 
-variable "upload_invoke_name" {
+variable "upload_name" {
   description = "Name of the upload Lambda function."
   type        = string
 }
-
-# variable "count_invoke_arn" {
-#   description = "Invoke ARN of the count Lambda function."
-#   type        = string
-# }

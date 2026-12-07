@@ -18,7 +18,7 @@ module "transform_lambda" {
   cloudwatch_retention_days = var.cloudwatch_retention_days
   tags                      = var.tags
   account_id                = data.aws_caller_identity.current.account_id
-  function_name             = var.transform_function_name
+  function_name             = var.visit_transform_function_name
 }
 
 module "s3_bucket" {
@@ -32,8 +32,8 @@ module "s3_bucket" {
 module "glue_table" {
   source = "./modules/glue"
 
-  database_name = "cloud-resume"
-  table_name    = "requests"
+  database_name = var.name_prefix
+  table_name    = var.schema_table_name
   bucket_name   = var.bucket_name
 }
 
@@ -47,9 +47,9 @@ module "stream" {
   account_id                = data.aws_caller_identity.current.account_id
   transform_lambda_arn      = module.transform_lambda.arn
   bucket_arn                = module.s3_bucket.arn
-  stream_name               = var.request_stream_name
-  database_name             = "cloud-resume"
-  table_name                = "requests"
+  stream_name               = var.visit_stream_name
+  database_name             = var.name_prefix
+  table_name                = var.schema_table_name
 }
 
 module "metrics_table" {
@@ -65,20 +65,20 @@ module "upload_lambda" {
   cloudwatch_retention_days = var.cloudwatch_retention_days
   tags                      = var.tags
   account_id                = data.aws_caller_identity.current.account_id
-  function_name             = var.upload_function_name
+  function_name             = var.visit_upload_function_name
   stream_arn                = module.stream.arn
   table_arn                 = module.metrics_table.arn
 }
 
 module "api" {
-  source = "./modules/request_api"
+  source = "./modules/api"
 
   aws_region                = var.aws_region
   environment               = var.environment
   cloudwatch_retention_days = var.cloudwatch_retention_days
   tags                      = var.tags
   account_id                = data.aws_caller_identity.current.account_id
-  api_name                  = "cloud-resume-requests-api"
+  api_name                  = var.api_name
   upload_invoke_arn         = module.upload_lambda.invoke_arn
-  upload_invoke_name        = module.upload_lambda.name
+  upload_name               = module.upload_lambda.name
 }

@@ -53,7 +53,7 @@ resource "aws_apigatewayv2_route" "upload_request" {
 
 resource "aws_lambda_permission" "lambda_permission" {
   action        = "lambda:InvokeFunction"
-  function_name = var.upload_invoke_name
+  function_name = var.upload_name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.api.execution_arn}/*"
 }

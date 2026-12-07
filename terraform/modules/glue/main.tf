@@ -28,7 +28,7 @@ resource "aws_glue_catalog_table" "table" {
     }
 
     columns {
-      name = "requestId"
+      name = "requestid"
       type = "string"
     }
 
@@ -43,12 +43,12 @@ resource "aws_glue_catalog_table" "table" {
     }
 
     columns {
-      name = "sourceIp"
+      name = "sourceip"
       type = "string"
     }
 
     columns {
-      name = "userAgent"
+      name = "useragent"
       type = "string"
     }
 
@@ -58,7 +58,7 @@ resource "aws_glue_catalog_table" "table" {
     }
 
     columns {
-      name = "countryCode"
+      name = "countrycode"
       type = "string"
     }
 
@@ -68,7 +68,7 @@ resource "aws_glue_catalog_table" "table" {
     }
 
     columns {
-      name = "regionName"
+      name = "regionname"
       type = "string"
     }
 

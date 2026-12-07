@@ -39,41 +39,41 @@ variable "name_prefix" {
 variable "bucket_name" {
   description = "Name for S3 bucket name"
   type        = string
-  default     = "request-logs"
+  default     = "visit-logs"
 }
 
-variable "upload_function_name" {
-  description = "Name of the Lambda upload function."
+variable "visit_upload_function_name" {
+  description = "Name of the Lambda function that puts visit records to the Data Firehose stream."
   type        = string
-  default     = "cloud-resume-request-upload"
+  default     = "cloud-resume-visit-upload"
 }
 
-variable "transform_function_name" {
-  description = "Name of the Lambda upload function."
+variable "visit_transform_function_name" {
+  description = "Name of the Lambda function that transforms Data Firehose stream records."
   type        = string
-  default     = "cloud-resume-request-transform"
+  default     = "cloud-resume-visit-transform"
 }
 
-variable "count_function_name" {
-  description = "Name of the Lambda upload function."
+variable "visit_stream_name" {
+  description = "Name of the Data Firehose stream that stores visit data in S3."
   type        = string
-  default     = "cloud-resume-request-count"
-}
-
-variable "request_stream_name" {
-  description = "Name of the Data Firehose stream."
-  type        = string
-  default     = "cloud-resume-request-stream"
+  default     = "cloud-resume-visit-stream"
 }
 
 variable "api_name" {
-  description = "Name of the Lambda upload function."
+  description = "Name of API for tracking website visits."
   type        = string
-  default     = "cloud-resume-request-api"
+  default     = "cloud-resume-visit-api"
 }
 
 variable "metrics_table_name" {
-  description = "Name of the DynamoDB table tracking request metrics"
+  description = "Name of the DynamoDB table tracking visit metrics."
   type        = string
-  default     = "cloud-resume-request-metrics"
+  default     = "cloud-resume-visit-metrics"
+}
+
+variable "schema_table_name" {
+  description = "Name of the Glue Catalog table for visitor record metadata."
+  type        = string
+  default     = "visits"
 }
