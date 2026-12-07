@@ -10,92 +10,75 @@ provider "aws" {
 data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
-locals {
-  account_id = data.aws_caller_identity.current.account_id
+module "transform_lambda" {
+  source = "./modules/transform_lambda"
+
+  aws_region                = var.aws_region
+  environment               = var.environment
+  cloudwatch_retention_days = var.cloudwatch_retention_days
+  tags                      = var.tags
+  account_id                = data.aws_caller_identity.current.account_id
+  function_name             = var.transform_function_name
 }
 
-module "events_bucket" {
-  source = "./modules/s3"
+module "s3_bucket" {
+  source = "./modules/s3_bucket"
 
-  account_id  = local.account_id
   aws_region  = var.aws_region
   environment = var.environment
-  name_prefix = var.name_prefix
-  tags        = var.tags
-  bucket_name = var.bucket_name
+  bucket_name = "${var.name_prefix}-${var.bucket_name}-${data.aws_caller_identity.current.account_id}-${var.aws_region}-an"
 }
 
-module "glue_events_table" {
+module "glue_table" {
   source = "./modules/glue"
 
-  account_id         = local.account_id
-  environment        = var.environment
-  name_prefix        = var.name_prefix
-  catalog_table_name = var.catalog_table_name
-  bucket_id          = module.events_bucket.id
+  database_name = "cloud-resume"
+  table_name    = "requests"
+  bucket_name   = var.bucket_name
 }
 
-module "transform_lambda" {
-  source = "./modules/request-transform-lambda"
+module "stream" {
+  source = "./modules/stream"
 
-  account_id                = local.account_id
+  aws_region                = var.aws_region
   environment               = var.environment
-  name_prefix               = var.name_prefix
   cloudwatch_retention_days = var.cloudwatch_retention_days
   tags                      = var.tags
-}
-
-module "events_stream" {
-  source = "./modules/firehose"
-
-  account_id                = local.account_id
-  name_prefix               = var.name_prefix
-  cloudwatch_retention_days = var.cloudwatch_retention_days
-  tags                      = var.tags
-  bucket_arn                = module.events_bucket.arn
+  account_id                = data.aws_caller_identity.current.account_id
   transform_lambda_arn      = module.transform_lambda.arn
-  database_name             = module.glue_events_table.database_name
-  table_name                = module.glue_events_table.table_name
+  bucket_arn                = module.s3_bucket.arn
+  stream_name               = var.request_stream_name
+  database_name             = "cloud-resume"
+  table_name                = "requests"
 }
 
-module "dynamodb_metrics_table" {
-  source = "./modules/dynamodb"
-
-  table_name    = "${var.name_prefix}-request-metrics"
-  hash_key_name = "requestId"
+module "metrics_table" {
+  source     = "./modules/dynamodb"
+  table_name = var.metrics_table_name
 }
 
 module "upload_lambda" {
-  source = "./modules/request-upload-lambda"
+  source = "./modules/upload_lambda"
 
-  account_id                = local.account_id
+  aws_region                = var.aws_region
   environment               = var.environment
-  name_prefix               = var.name_prefix
   cloudwatch_retention_days = var.cloudwatch_retention_days
   tags                      = var.tags
-  stream_arn                = module.events_stream.arn
-  table_arn                 = module.dynamodb_metrics_table.arn
-}
-
-module "count_lambda" {
-  source = "./modules/request-count-lambda"
-
-  account_id                = local.account_id
-  environment               = var.environment
-  name_prefix               = var.name_prefix
-  cloudwatch_retention_days = var.cloudwatch_retention_days
-  tags                      = var.tags
-  table_arn                 = module.dynamodb_metrics_table.arn
+  account_id                = data.aws_caller_identity.current.account_id
+  function_name             = var.upload_function_name
+  stream_arn                = module.stream.arn
+  table_arn                 = module.metrics_table.arn
 }
 
 module "api" {
-  source = "./modules/apigateway"
+  source = "./modules/request_api"
 
-  account_id                 = local.account_id
-  name_prefix                = var.name_prefix
-  cloudwatch_retention_days  = var.cloudwatch_retention_days
-  upload_function_arn        = module.upload_lambda.arn
-  upload_function_invoke_arn = module.upload_lambda.invoke_arn
-  count_function_arn         = module.count_lambda.arn
-  count_function_invoke_arn  = module.count_lambda.invoke_arn
+  aws_region                = var.aws_region
+  environment               = var.environment
+  cloudwatch_retention_days = var.cloudwatch_retention_days
+  tags                      = var.tags
+  account_id                = data.aws_caller_identity.current.account_id
+  api_name                  = "cloud-resume-requests-api"
+  upload_invoke_arn         = module.upload_lambda.invoke_arn
+  upload_invoke_name        = module.upload_lambda.name
 }

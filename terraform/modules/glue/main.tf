@@ -1,15 +1,10 @@
-locals {
-  database = var.name_prefix
-}
-
 resource "aws_glue_catalog_database" "database" {
-  name = local.database
+  name = var.database_name
 }
 
 resource "aws_glue_catalog_table" "table" {
-  name          = var.catalog_table_name
+  name          = var.table_name
   database_name = aws_glue_catalog_database.database.name
-  description   = "API request event data"
 
   table_type = "EXTERNAL_TABLE"
 
@@ -19,7 +14,7 @@ resource "aws_glue_catalog_table" "table" {
   }
 
   storage_descriptor {
-    location      = "s3://${var.bucket_id}/logs"
+    location      = "s3://${var.bucket_name}/logs"
     input_format  = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat"
     output_format = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat"
 
@@ -33,7 +28,12 @@ resource "aws_glue_catalog_table" "table" {
     }
 
     columns {
-      name = "requestid"
+      name = "requestId"
+      type = "string"
+    }
+
+    columns {
+      name = "time"
       type = "string"
     }
 
@@ -43,17 +43,12 @@ resource "aws_glue_catalog_table" "table" {
     }
 
     columns {
-      name = "datetime"
+      name = "sourceIp"
       type = "string"
     }
 
     columns {
-      name = "useragent"
-      type = "string"
-    }
-
-    columns {
-      name = "sourceip"
+      name = "userAgent"
       type = "string"
     }
 
@@ -63,7 +58,7 @@ resource "aws_glue_catalog_table" "table" {
     }
 
     columns {
-      name = "countrycode"
+      name = "countryCode"
       type = "string"
     }
 
@@ -73,7 +68,7 @@ resource "aws_glue_catalog_table" "table" {
     }
 
     columns {
-      name = "regionname"
+      name = "regionName"
       type = "string"
     }
 

@@ -7,11 +7,7 @@ authors = [
     { name = "Bastien Winant", email = "armand.winant@gmail.com" }
 ]
 requires-python = ">=3.14"
-dependencies = [
-    "faker>=40.44.0",
-    "pytest-playwright>=0.10.0",
-    "requests>=2.34.2",
-]
+dependencies = []
 
 [project.scripts]
 cloud-resume-backend = "cloud_resume_backend:main"

@@ -5,20 +5,14 @@ variable "aws_region" {
 }
 
 variable "environment" {
-  description = "Environment name (dev, staging, prod)"
   type        = string
+  description = "Deployment environment name"
   default     = "dev"
 
   validation {
     condition     = contains(["dev", "staging", "prod"], var.environment)
-    error_message = "Environment must be one of: dev, staging, prod."
+    error_message = "Environment must be dev, staging, or prod."
   }
-}
-
-variable "name_prefix" {
-  description = "Prefix for S3 bucket name (must be globally unique)"
-  type        = string
-  default     = "cloud-resume"
 }
 
 variable "cloudwatch_retention_days" {
@@ -36,14 +30,50 @@ variable "tags" {
   }
 }
 
-variable "bucket_name" {
-  description = "Name of the S3 bucket that stores website visit logs"
+variable "name_prefix" {
+  description = "Name prefix for project resources."
   type        = string
-  default     = "request-events"
+  default     = "cloud-resume"
 }
 
-variable "catalog_table_name" {
-  description = "Name of the Glue catalog table for request events"
+variable "bucket_name" {
+  description = "Name for S3 bucket name"
   type        = string
-  default     = "request-events"
+  default     = "request-logs"
+}
+
+variable "upload_function_name" {
+  description = "Name of the Lambda upload function."
+  type        = string
+  default     = "cloud-resume-request-upload"
+}
+
+variable "transform_function_name" {
+  description = "Name of the Lambda upload function."
+  type        = string
+  default     = "cloud-resume-request-transform"
+}
+
+variable "count_function_name" {
+  description = "Name of the Lambda upload function."
+  type        = string
+  default     = "cloud-resume-request-count"
+}
+
+variable "request_stream_name" {
+  description = "Name of the Data Firehose stream."
+  type        = string
+  default     = "cloud-resume-request-stream"
+}
+
+variable "api_name" {
+  description = "Name of the Lambda upload function."
+  type        = string
+  default     = "cloud-resume-request-api"
+}
+
+variable "metrics_table_name" {
+  description = "Name of the DynamoDB table tracking request metrics"
+  type        = string
+  default     = "cloud-resume-request-metrics"
 }

@@ -1,10 +1,11 @@
-resource "aws_dynamodb_table" "table" {
+resource "aws_dynamodb_table" "metrics" {
   name         = var.table_name
-  billing_mode = var.billing_mode
-  hash_key     = var.hash_key_name
+  billing_mode = "PAY_PER_REQUEST"
+
+  hash_key = "Metric"
 
   attribute {
-    name = var.hash_key_name
-    type = var.hash_key_type
+    name = "Metric"
+    type = "S"
   }
 }

@@ -222,7 +222,6 @@ __marimo__/
 .streamlit/secrets.toml
 
 .agents/
-*.zip
 
 # Local .terraform directories
 .terraform/
@@ -271,3 +270,4 @@ terraform.rc
 
 
 python/
+*.zip
