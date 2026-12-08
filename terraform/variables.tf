@@ -30,8 +30,8 @@ variable "tags" {
   }
 }
 
-variable "name_prefix" {
-  description = "Name prefix for project resources."
+variable "project_name" {
+  description = "Name for project resources."
   type        = string
   default     = "cloud-resume"
 }
@@ -42,19 +42,19 @@ variable "bucket_name" {
   default     = "visit-logs"
 }
 
-variable "visit_upload_function_name" {
+variable "upload_function_name" {
   description = "Name of the Lambda function that puts visit records to the Data Firehose stream."
   type        = string
   default     = "cloud-resume-visit-upload"
 }
 
-variable "visit_transform_function_name" {
+variable "transform_function_name" {
   description = "Name of the Lambda function that transforms Data Firehose stream records."
   type        = string
   default     = "cloud-resume-visit-transform"
 }
 
-variable "visit_stream_name" {
+variable "stream_name" {
   description = "Name of the Data Firehose stream that stores visit data in S3."
   type        = string
   default     = "cloud-resume-visit-stream"
@@ -66,14 +66,20 @@ variable "api_name" {
   default     = "cloud-resume-visit-api"
 }
 
-variable "metrics_table_name" {
+variable "dynamodb_table_name" {
   description = "Name of the DynamoDB table tracking visit metrics."
   type        = string
   default     = "cloud-resume-visit-metrics"
 }
 
-variable "schema_table_name" {
-  description = "Name of the Glue Catalog table for visitor record metadata."
+variable "glue_database_name" {
+  description = "Name of the Glue Catalog database for visit record metadata."
+  type        = string
+  default     = "cloud-resume"
+}
+
+variable "glue_table_name" {
+  description = "Name of the Glue Catalog table for visit record metadata."
   type        = string
   default     = "visits"
 }

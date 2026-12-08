@@ -30,7 +30,7 @@ variable "tags" {
   }
 }
 
-variable "name_prefix" {
+variable "project_name" {
   description = "Name prefix for project resources."
   type        = string
   default     = "cloud-resume"

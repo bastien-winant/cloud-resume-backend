@@ -1,5 +1,5 @@
 locals {
-  script_dir = "${path.root}/../src/cloud_resume_backend/scripts/upload_request_record"
+  script_dir = "${path.root}/../src/cloud_resume_backend/scripts/upload_visit_log"
 }
 
 resource "aws_cloudwatch_log_group" "log_group" {

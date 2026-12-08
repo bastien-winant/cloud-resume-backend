@@ -9,8 +9,8 @@ logger.setLevel(logging.INFO)
 firehose = boto3.client("firehose")
 dynamodb = boto3.client("dynamodb")
 
-delivery_stream_name = "cloud-resume-visit-stream"
-dynamodb_table_name = "cloud-resume-visit-metrics"
+delivery_stream_name = "cloud-resume-visit-log-stream"
+dynamodb_table_name = "cloud-resume-visit-logs"
 
 def update_count():
   try:

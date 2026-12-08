@@ -10,7 +10,7 @@ resource "aws_apigatewayv2_api" "api" {
 
   cors_configuration {
     allow_credentials = false
-    allow_methods     = ["GET", "POST"]
+    allow_methods     = ["POST"]
     allow_origins     = ["*"]
   }
 
@@ -36,19 +36,19 @@ resource "aws_apigatewayv2_stage" "default" {
   }
 }
 
-resource "aws_apigatewayv2_integration" "upload_request" {
+resource "aws_apigatewayv2_integration" "upload_visit" {
   api_id                 = aws_apigatewayv2_api.api.id
   integration_type       = "AWS_PROXY"
-  description            = "Calls Lambda function that puts request data to firehose"
+  description            = "Calls Lambda function that puts visit data to firehose"
   integration_method     = "POST"
   integration_uri        = var.upload_invoke_arn
   payload_format_version = "2.0"
 }
 
-resource "aws_apigatewayv2_route" "upload_request" {
+resource "aws_apigatewayv2_route" "upload_visit" {
   api_id    = aws_apigatewayv2_api.api.id
-  route_key = "POST /request"
-  target    = "integrations/${aws_apigatewayv2_integration.upload_request.id}"
+  route_key = "POST /visit"
+  target    = "integrations/${aws_apigatewayv2_integration.upload_visit.id}"
 }
 
 resource "aws_lambda_permission" "lambda_permission" {

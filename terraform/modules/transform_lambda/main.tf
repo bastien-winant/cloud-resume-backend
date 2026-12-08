@@ -1,6 +1,6 @@
 locals {
   layer_dir  = "${path.root}/../src/cloud_resume_backend/layers/requests"
-  script_dir = "${path.root}/../src/cloud_resume_backend/scripts/transform_request_record"
+  script_dir = "${path.root}/../src/cloud_resume_backend/scripts/transform_visit_log"
 }
 
 resource "aws_cloudwatch_log_group" "log_group" {
