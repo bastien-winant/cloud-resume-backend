@@ -2,7 +2,6 @@ import json
 import logging
 import base64
 import requests
-from datetime import datetime
 
 # Initialize the logger
 logger = logging.getLogger()

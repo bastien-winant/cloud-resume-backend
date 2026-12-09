@@ -1,7 +1,6 @@
 resource "aws_cloudwatch_log_group" "log_group" {
   name              = "/aws/kinesisfirehose/${var.stream_name}"
   retention_in_days = var.cloudwatch_retention_days
-  tags              = var.tags
 }
 
 resource "aws_cloudwatch_log_stream" "log_stream" {

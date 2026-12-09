@@ -24,7 +24,6 @@ module "transform_lambda" {
 module "s3_bucket" {
   source = "./modules/s3_bucket"
 
-  aws_region  = var.aws_region
   environment = var.environment
   bucket_name = "${var.project_name}-${var.bucket_name}-${data.aws_caller_identity.current.account_id}-${var.aws_region}-an"
 }
@@ -41,9 +40,7 @@ module "stream" {
   source = "./modules/stream"
 
   aws_region                = var.aws_region
-  environment               = var.environment
   cloudwatch_retention_days = var.cloudwatch_retention_days
-  tags                      = var.tags
   account_id                = data.aws_caller_identity.current.account_id
   transform_lambda_arn      = module.transform_lambda.arn
   bucket_arn                = module.s3_bucket.arn
@@ -52,32 +49,33 @@ module "stream" {
   table_name                = var.glue_table_name
 }
 
-module "metrics_table" {
-  source     = "./modules/dynamodb"
-  table_name = var.dynamodb_table_name
+resource "aws_dynamodb_table" "metrics" {
+  name         = var.dynamodb_table_name
+  billing_mode = "PAY_PER_REQUEST"
+
+  hash_key = "Metric"
+
+  attribute {
+    name = "Metric"
+    type = "S"
+  }
 }
 
 module "upload_lambda" {
   source = "./modules/upload_lambda"
 
-  aws_region                = var.aws_region
-  environment               = var.environment
   cloudwatch_retention_days = var.cloudwatch_retention_days
   tags                      = var.tags
   account_id                = data.aws_caller_identity.current.account_id
   function_name             = var.upload_function_name
   stream_arn                = module.stream.arn
-  table_arn                 = module.metrics_table.arn
+  table_arn                 = aws_dynamodb_table.metrics.arn
 }
 
 module "api" {
   source = "./modules/api"
 
-  aws_region                = var.aws_region
-  environment               = var.environment
   cloudwatch_retention_days = var.cloudwatch_retention_days
-  tags                      = var.tags
-  account_id                = data.aws_caller_identity.current.account_id
   api_name                  = var.api_name
   upload_invoke_arn         = module.upload_lambda.invoke_arn
   upload_name               = module.upload_lambda.name

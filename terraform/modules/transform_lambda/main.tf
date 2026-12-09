@@ -63,7 +63,7 @@ data "archive_file" "layer" {
 
 resource "aws_lambda_layer_version" "layer" {
   filename         = data.archive_file.layer.output_path
-  layer_name       = "requests_python314-TEST"
+  layer_name       = "requests_python314"
   source_code_hash = filebase64sha256(data.archive_file.layer.output_path)
   skip_destroy     = true
 
