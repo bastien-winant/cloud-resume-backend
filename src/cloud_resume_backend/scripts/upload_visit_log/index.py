@@ -6,8 +6,8 @@ import boto3
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
-firehose = boto3.client("firehose")
-dynamodb = boto3.client("dynamodb")
+firehose = boto3.client("firehose", region_name="eu-central-1")
+dynamodb = boto3.client("dynamodb", region_name="eu-central-1")
 
 delivery_stream_name = "cloud-resume-visit-log-stream"
 dynamodb_table_name = "cloud-resume-visit-logs"
@@ -76,13 +76,18 @@ def lambda_handler(event, context):
   try:
     put_record(event)
     updated_count = update_count()
+
+    response_body = {
+      "visitor_count": updated_count,
+      "event": event
+    }
     
     response = {
       "statusCode": 200,
       "headers": {
         'Content-Type': 'application/json',
       },
-      "body": json.dumps({"visitor_count": updated_count}),
+      "body": json.dumps(response_body),
     }
 
     return response
