@@ -19,6 +19,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "boto3>=1.44.20",
+    "faker>=40.69.0",
     "moto[all]>=5.2.7",
     "pytest-playwright>=0.10.0",
     "requests>=2.34.2",

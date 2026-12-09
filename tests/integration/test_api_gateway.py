@@ -1,7 +1,9 @@
+import json
 from typing import Generator
 
 import pytest
 from playwright.sync_api import Playwright, APIRequestContext
+
 
 @pytest.fixture(scope="session")
 def api_request_context(playwright: Playwright) -> Generator[APIRequestContext, None, None]:
@@ -9,17 +11,24 @@ def api_request_context(playwright: Playwright) -> Generator[APIRequestContext, 
   yield request_context
   request_context.dispose()
 
-def test_rejects_get(api_request_context: APIRequestContext) -> None:
+
+def test_get_is_rejected(api_request_context: APIRequestContext) -> None:
   response = api_request_context.get("/visit")
   assert not response.ok
 
-# def test_allows_post(api_request_context: APIRequestContext) -> None:
-#   response = api_request_context.post("/visit")
-#   assert response.ok
 
-# def test_returns_count(api_request_context: APIRequestContext) -> None:
-#   response = api_request_context.post("/visit")
-#   data = response.json()
+def test_post_returns_visitor_count_and_submitted_event(
+  api_request_context: APIRequestContext,
+) -> None:
+  response = api_request_context.post(
+    "/visit",
+    headers={"Content-Type": "application/json"},
+  )
 
-#   assert "visitor_count" in data
-#   assert data.get("visitor_count").isnumeric()
+  assert response.status == 200
+  assert response.headers["content-type"].startswith("application/json")
+
+  response_body = response.json()
+  assert "visitor_count" in response_body
+  assert isinstance(response_body["visitor_count"], str)
+  assert response_body["visitor_count"].isnumeric()

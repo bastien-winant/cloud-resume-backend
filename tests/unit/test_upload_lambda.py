@@ -89,3 +89,24 @@ def test_lambda_handler_does_not_increment_count_when_firehose_fails(
     Key={"Metric": {"S": "count"}},
   )
   assert "Item" not in count
+
+
+def test_lambda_handler_propagates_dynamodb_failure(
+  upload_lambda: ModuleType,
+  monkeypatch: pytest.MonkeyPatch,
+) -> None:
+  monkeypatch.setattr(
+    upload_lambda.dynamodb,
+    "update_item",
+    Mock(side_effect=RuntimeError("DynamoDB unavailable")),
+  )
+
+  with pytest.raises(RuntimeError, match="DynamoDB unavailable"):
+    upload_lambda.lambda_handler({"ip": "192.0.2.4"}, None)
+
+  upload_lambda.firehose.put_record.assert_called_once()
+  count = upload_lambda.dynamodb.get_item(
+    TableName=upload_lambda.dynamodb_table_name,
+    Key={"Metric": {"S": "count"}},
+  )
+  assert "Item" not in count
