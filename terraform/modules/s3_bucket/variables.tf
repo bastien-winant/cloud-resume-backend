@@ -1,7 +1,6 @@
 variable "environment" {
   type        = string
   description = "Deployment environment name"
-  default     = "dev"
 
   validation {
     condition     = contains(["dev", "staging", "prod"], var.environment)

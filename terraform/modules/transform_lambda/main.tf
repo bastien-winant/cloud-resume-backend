@@ -7,9 +7,9 @@ resource "aws_cloudwatch_log_group" "log_group" {
   name              = "/aws/lambda/${var.function_name}"
   retention_in_days = var.cloudwatch_retention_days
 
-  tags = merge(var.tags, {
+  tags = {
     FunctionName = var.function_name
-  })
+  }
 }
 
 # IAM role for Lambda execution

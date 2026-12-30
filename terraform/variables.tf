@@ -21,15 +21,6 @@ variable "cloudwatch_retention_days" {
   default     = 14
 }
 
-variable "tags" {
-  description = "Common tags to be applied to all resources"
-  type        = map(string)
-  default = {
-    Project   = "Cloud Resume Challenge"
-    ManagedBy = "Terraform"
-  }
-}
-
 variable "project_name" {
   description = "Name for project resources."
   type        = string

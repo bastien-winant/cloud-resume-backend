@@ -1,3 +1,4 @@
+import os
 from typing import Generator
 
 import pytest
@@ -6,7 +7,11 @@ from playwright.sync_api import Playwright, APIRequestContext
 
 @pytest.fixture(scope="session")
 def api_request_context(playwright: Playwright) -> Generator[APIRequestContext, None, None]:
-  request_context = playwright.request.new_context(base_url="https://oyu4bh3lua.execute-api.eu-central-1.amazonaws.com")
+  base_url = os.getenv("API_BASE_URL")
+  if not base_url:
+    pytest.skip("Set API_BASE_URL to run live API Gateway integration tests")
+
+  request_context = playwright.request.new_context(base_url=base_url.rstrip("/"))
   yield request_context
   request_context.dispose()
 

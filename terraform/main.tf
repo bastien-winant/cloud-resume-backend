@@ -1,8 +1,13 @@
 provider "aws" {
-  region  = var.aws_region
+  region = var.aws_region
 
   default_tags {
-    tags = var.tags
+    tags = {
+      Project     = "Cloud Resume"
+      ManagedBy   = "Terraform"
+      Owner       = "Bastien Winant"
+      Environment = var.environment
+    }
   }
 }
 
@@ -15,7 +20,6 @@ module "transform_lambda" {
   aws_region                = var.aws_region
   environment               = var.environment
   cloudwatch_retention_days = var.cloudwatch_retention_days
-  tags                      = var.tags
   account_id                = data.aws_caller_identity.current.account_id
   function_name             = var.transform_function_name
 }
@@ -64,7 +68,6 @@ module "upload_lambda" {
   source = "./modules/upload_lambda"
 
   cloudwatch_retention_days = var.cloudwatch_retention_days
-  tags                      = var.tags
   account_id                = data.aws_caller_identity.current.account_id
   function_name             = var.upload_function_name
   stream_arn                = module.stream.arn

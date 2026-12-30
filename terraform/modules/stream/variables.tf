@@ -1,13 +1,11 @@
 variable "aws_region" {
   description = "AWS region where resources will be created"
   type        = string
-  default     = "eu-central-1"
 }
 
 variable "cloudwatch_retention_days" {
   description = "Number of days to retain CloudWatch logs"
   type        = number
-  default     = 14
 }
 
 variable "account_id" {
