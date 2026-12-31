@@ -8,7 +8,7 @@ logger.setLevel(logging.INFO)
 
 dynamodb = boto3.client("dynamodb", region_name="eu-central-1")
 
-dynamodb_table_name = "cloud-resume-visit-logs"
+dynamodb_table_name = "cloud-resume-visit-metrics"
 
 def get_count():
   try:

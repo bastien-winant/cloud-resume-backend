@@ -10,7 +10,7 @@ firehose = boto3.client("firehose", region_name="eu-central-1")
 dynamodb = boto3.client("dynamodb", region_name="eu-central-1")
 
 delivery_stream_name = "cloud-resume-visit-log-stream"
-dynamodb_table_name = "cloud-resume-visit-logs"
+dynamodb_table_name = "cloud-resume-visit-metrics"
 
 def update_count():
   try:
