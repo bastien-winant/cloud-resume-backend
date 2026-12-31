@@ -42,6 +42,8 @@ module "glue_table" {
 module "stream" {
   source = "./modules/stream"
 
+  depends_on = [module.glue_table]
+
   aws_region                = var.aws_region
   cloudwatch_retention_days = var.cloudwatch_retention_days
   account_id                = data.aws_caller_identity.current.account_id
