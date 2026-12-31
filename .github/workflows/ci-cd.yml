@@ -56,6 +56,23 @@ jobs:
         with:
           role-to-assume: arn:aws:iam::779518747346:role/CloudResumeBackendTerraformManager
           aws-region: ${{ vars.AWS_REGION }}
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: latest-known
+          require-checksums: true
+          enable-cache: true
+      - name: Build requests Lambda layer
+        run: |
+          uv python install 3.14
+          uv pip install \
+            --python-version 3.14 \
+            --python-platform aarch64-manylinux2014 \
+            --only-binary=:all: \
+            --target src/cloud_resume_backend/layers/requests/python \
+            requests==2.34.2
+          cd src/cloud_resume_backend/layers/requests
+          zip -r ../requests.zip python/
       - uses: hashicorp/setup-terraform@v4
       - run: terraform -chdir=terraform fmt -check -recursive
         continue-on-error: true
