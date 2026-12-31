@@ -66,7 +66,7 @@ jobs:
           enable-cache: true
       - name: Build requests Lambda layer
         run: |
-          mkdir src/cloud_resume_backend/layers/requests
+          mkdir -p src/cloud_resume_backend/layers/requests
           cd src/cloud_resume_backend/layers/requests
           uv pip install requests -t python/
           zip -r ../requests.zip python/
