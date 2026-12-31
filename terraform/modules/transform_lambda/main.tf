@@ -1,5 +1,5 @@
 locals {
-  layer_dir  = "${path.root}/../src/cloud_resume_backend/layers/requests"
+  layer_dir  = "${path.root}/../requests"
   script_dir = "${path.root}/../src/cloud_resume_backend/scripts/transform_visit_log"
 }
 
