@@ -17,3 +17,13 @@ variable "upload_name" {
   description = "Name of the upload Lambda function."
   type        = string
 }
+
+variable "get_invoke_arn" {
+  description = "Invoke ARN of the get Lambda function."
+  type        = string
+}
+
+variable "get_name" {
+  description = "Name of the get Lambda function."
+  type        = string
+}

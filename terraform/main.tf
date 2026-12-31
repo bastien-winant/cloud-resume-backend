@@ -76,6 +76,15 @@ module "upload_lambda" {
   table_arn                 = aws_dynamodb_table.metrics.arn
 }
 
+module "get_lambda" {
+  source = "./modules/get_lambda"
+
+  cloudwatch_retention_days = var.cloudwatch_retention_days
+  account_id                = data.aws_caller_identity.current.account_id
+  function_name             = var.get_function_name
+  table_arn                 = aws_dynamodb_table.metrics.arn
+}
+
 module "api" {
   source = "./modules/api"
 
@@ -83,4 +92,6 @@ module "api" {
   api_name                  = var.api_name
   upload_invoke_arn         = module.upload_lambda.invoke_arn
   upload_name               = module.upload_lambda.name
+  get_invoke_arn            = module.get_lambda.invoke_arn
+  get_name                  = module.get_lambda.name
 }

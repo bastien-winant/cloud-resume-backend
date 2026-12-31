@@ -16,9 +16,16 @@ def api_request_context(playwright: Playwright) -> Generator[APIRequestContext, 
   request_context.dispose()
 
 
-def test_get_is_rejected(api_request_context: APIRequestContext) -> None:
+def test_get_returns_visitor_count(api_request_context: APIRequestContext) -> None:
   response = api_request_context.get("/visit")
-  assert not response.ok
+
+  assert response.status == 200
+  assert response.headers["content-type"].startswith("application/json")
+
+  response_body = response.json()
+  assert "visitor_count" in response_body
+  assert isinstance(response_body["visitor_count"], str)
+  assert response_body["visitor_count"].isnumeric()
 
 
 def test_post_returns_visitor_count_and_submitted_event(

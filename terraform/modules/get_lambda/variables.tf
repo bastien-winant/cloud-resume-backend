@@ -1,0 +1,19 @@
+variable "cloudwatch_retention_days" {
+  description = "Number of days to retain CloudWatch logs"
+  type        = number
+}
+
+variable "account_id" {
+  description = "Account ID under which to deploy resources."
+  type        = string
+}
+
+variable "function_name" {
+  description = "Name of the Lambda get function."
+  type        = string
+}
+
+variable "table_arn" {
+  description = "ARN of the DynamoDB metrics table."
+  type        = string
+}

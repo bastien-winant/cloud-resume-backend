@@ -10,7 +10,7 @@ resource "aws_apigatewayv2_api" "api" {
 
   cors_configuration {
     allow_credentials = false
-    allow_methods     = ["POST"]
+    allow_methods     = ["GET", "POST"]
     allow_origins     = ["*"]
   }
 
@@ -51,9 +51,31 @@ resource "aws_apigatewayv2_route" "upload_visit" {
   target    = "integrations/${aws_apigatewayv2_integration.upload_visit.id}"
 }
 
+resource "aws_apigatewayv2_integration" "get_visit" {
+  api_id                 = aws_apigatewayv2_api.api.id
+  integration_type       = "AWS_PROXY"
+  description            = "Calls Lambda function that retrieves the visit count"
+  integration_method     = "POST"
+  integration_uri        = var.get_invoke_arn
+  payload_format_version = "2.0"
+}
+
+resource "aws_apigatewayv2_route" "get_visit" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "GET /visit"
+  target    = "integrations/${aws_apigatewayv2_integration.get_visit.id}"
+}
+
 resource "aws_lambda_permission" "lambda_permission" {
   action        = "lambda:InvokeFunction"
   function_name = var.upload_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_apigatewayv2_api.api.execution_arn}/*"
+}
+
+resource "aws_lambda_permission" "get_lambda_permission" {
+  action        = "lambda:InvokeFunction"
+  function_name = var.get_name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.api.execution_arn}/*"
 }

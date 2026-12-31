@@ -39,6 +39,12 @@ variable "upload_function_name" {
   default     = "cloud-resume-visit-upload"
 }
 
+variable "get_function_name" {
+  description = "Name of the Lambda function that retrieves the visit count."
+  type        = string
+  default     = "cloud-resume-visit-get"
+}
+
 variable "transform_function_name" {
   description = "Name of the Lambda function that transforms Data Firehose stream records."
   type        = string
